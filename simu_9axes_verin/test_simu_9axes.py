@@ -829,6 +829,26 @@ class TestAnticipation(unittest.TestCase):
         self.assertEqual(tuple(lignes[0]), COLONNES_JOURNAL)
         self.assertEqual(len(lignes), 11)
 
+    def test_journal_con009_vent_tete_mat(self):
+        """Le vent de la tête de mât est journalisé à part du vent reçu (corrigé)."""
+        from anticipation_vent import COLONNES_JOURNAL, AnticipationVent, charger_config
+        chemin = os.path.join(tempfile.gettempdir(), "simu_9axes_test_anticipation_mat.csv")
+        ant = AnticipationVent(charger_config(self.CHEMIN), chemin)
+        try:
+            ant.mettre_a_jour(0.0, 0.05, self._vent(0.0, 40.0, 7.0), 1.0, 0.0, 0.0, 215.0,
+                              vent_tete_mat=self._vent(0.0, 47.5, 8.25))
+            ant.mettre_a_jour(0.05, 0.05, self._vent(0.05, 40.0, 7.0), 1.0, 0.0, 0.0, 215.0)
+        finally:
+            ant.fermer()
+        with open(chemin, encoding="utf-8") as f:
+            lignes = list(csv.DictReader(f))
+        self.assertEqual(list(lignes[0])[-2:], ["angle_tete_mat_deg", "vitesse_tete_mat_ms"])
+        self.assertEqual((lignes[0]["angle_brut_deg"], lignes[0]["vitesse_brute_ms"]), ("40.0", "7.00"))
+        self.assertEqual((lignes[0]["angle_tete_mat_deg"], lignes[0]["vitesse_tete_mat_ms"]),
+                         ("47.5", "8.25"))
+        self.assertEqual((lignes[1]["angle_tete_mat_deg"], lignes[1]["vitesse_tete_mat_ms"]), ("", ""))
+        self.assertEqual(len(COLONNES_JOURNAL), 22)
+
     def test_renforcement_du_vent(self):
         from vent_sim import Renforcement
         r = Renforcement(100.0, 0.35, 15.0, montee_s=8.0, palier_s=30.0, descente_s=10.0)

@@ -459,7 +459,7 @@ def executer(scenario: Scenario, reglage: dict, graine: int = 1,
                         vent_corrige = MesureVent(brute.t, a_c, v_c, brute.reference)
                     etat_ant = ant.mettre_a_jour(t, PERIODE_REGULATION, vent_corrige, angle_mes,
                                                  est.taux_lacet_dps, enrouler_180(consigne - est.cap_deg),
-                                                 est.cap_deg, engage=True)
+                                                 est.cap_deg, engage=True, vent_tete_mat=brute)
                     if etat_ant.motif:
                         coupures[etat_ant.motif] = coupures.get(etat_ant.motif, 0) + 1
                     elif modele_pret_t is None:

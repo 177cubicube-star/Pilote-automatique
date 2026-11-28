@@ -161,6 +161,10 @@ un roulis en résonance.
 | **(v3)** Signe de l'effet de la gîte sur le cap inversé : le bateau gîté **abattait** au lieu de remonter au vent | Le scénario `rafales` était incohérent ; la conclusion « sans intégrale, hors cible » en dépendait | Signe corrigé, et barre ardente de `rafales` du même côté que la gîte. La conclusion tient de nouveau (p95 de 4,5°, « dégradé ») |
 | **(v4)** Roulis en **résonance** : vagues autour de 3 s, période propre de 3 s, amortissement 0,15 | Roulis d'écart type 11° et pointes à ±29° dans `vagues` (±50° au grand largue). Il exagérait les erreurs de gîte et surtout le balancement de la tête de mât | Amortissement 0,5 (hypothèse : voiles et quille amortissent) : écart type 4°, pointes à ±11°. **Conclusions changées** : mode vent et anticipation (sections ci-dessous) ; réglages PID et gîte : mêmes conclusions |
 
+*Précision du 2026-11-28 (choix de Mathieu) : l'amortissement de 0,5 est accepté
+comme **hypothèse provisoire**, en attendant l'enregistrement du roulis à bord. Ce
+n'est pas une valeur mesurée.*
+
 ## Mode vent apparent (windvane électronique)
 
 Cadre : DEC-005 (acceptée) — mode vent, girouette-anémomètre **électronique** en
@@ -278,6 +282,14 @@ cette correction « plus tard ». Au banc, sans elle, la vitesse du vent saute �
 chaque coup de roulis : 1195 « sauts brutaux » en 15 minutes, et le modèle n'est
 jamais prêt.
 
+*Précision du 2026-11-28 (choix de Mathieu) : écart **accepté**, la correction est
+avancée en version 1. Le chiffre de 1195 n'a pas été re-mesuré sur le banc v4.
+Le journal garde désormais aussi le vent de la **tête de mât**, avant correction
+(colonnes `angle_tete_mat_deg` et `vitesse_tete_mat_ms`, en fin de ligne), pour
+comparer les deux en mer en mode fantôme. Attention : les colonnes
+`angle_brut_deg` et `vitesse_brute_ms` portent le vent **reçu** par
+l'anticipation, avant son filtre de 1 s, donc déjà corrigé au banc.*
+
 **Au banc seulement :** la variante `active` ajoute la correction à l'angle de
 barre voulu du PID, pour mesurer le gain possible. Ce n'est **pas** la version 2
 de CON-009, qui demande ta décision explicite et bute sur un point ouvert : pypilot
@@ -315,7 +327,8 @@ Lecture, dans ce modèle :
 - **L'option `modele_angle` gagne ici, mais n'est pas robuste.** Sur ce banc, dont
   la physique a la forme du modèle, elle prévoit bien la bascule (0,46° d'erreur
   au lieu de 2,1°) et l'écart baisse de 26 %. Sur les bateaux du banc honnête,
-  elle perd au pire cas (section suivante). Elle reste désactivée. *Sur le banc v3,
+  elle perd au pire cas (section suivante). Elle reste désactivée (choix de Mathieu,
+  2026-11-28 ; rejugée à l'étape 2 avec plus de tirages). *Sur le banc v3,
   au roulis exagéré, elle ne gagnait même pas ici : le bruit noyait l'effet de l'angle.*
 - **En mode vent, elle n'aide pas.** L'écart vient surtout de la direction du vent,
   que le bateau doit suivre. Avec l'angle, elle devient une seconde boucle de vent
@@ -381,6 +394,9 @@ Lecture, dans ce modèle :
   le modèle n'est jamais prêt.
 - **L'option `modele_angle` n'est pas robuste** : meilleure sur les bateaux dont la
   physique ressemble à son hypothèse, moins bonne sur `tout` (4,75° contre 4,52°).
+  Cet écart est mince (0,23°, 3 tirages) ; l'argument solide est le mode vent (vérin
+  presque deux fois plus sollicité). Désactivée par choix de Mathieu le 2026-11-28,
+  à rejuger à l'étape 2.
 - **La prévision reste médiocre** : souvent du même ordre que le changement de
   barre réel (par exemple 2,5° prévus de travers pour 3,2° tenus sur `gite_lente`).
   L'anticipation aide par sa direction et son instant, pas par sa justesse. C'est
@@ -599,7 +615,7 @@ pas une règle décidée.
 | Hypothèse | Valeur | Remplacer par |
 |---|---|---|
 | Bateau (Nomoto) | T = 2,26 s, K = 0,19 /s (bateau de 12 m des simulations du 2026-10-28) | Virage à barre fixe sur le Capri 22 |
-| Amortissement du roulis | 0,5 (0,15 jusqu'à la v3 : résonance) | Enregistrement du roulis à bord |
+| Amortissement du roulis | 0,5 (0,15 jusqu'à la v3 : résonance) ; hypothèse provisoire acceptée le 2026-11-28 | Enregistrement du roulis à bord |
 | Effet du vent sur le bateau | 7 profils plausibles (`voilure_sim.py`) | Mode fantôme en mer : ardeur, retard, polaire |
 | Vitesse du vérin | 30 mm/s | Fiche du vérin choisi |
 | Effort de calage, courants | 1500 N ; 0,8 A à vide, 8 A calé | Fiche du vérin |

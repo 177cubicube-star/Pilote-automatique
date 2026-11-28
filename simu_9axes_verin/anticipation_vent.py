@@ -53,7 +53,12 @@ COLONNES_JOURNAL = (
     "t", "age_vent_s", "angle_brut_deg", "vitesse_brute_ms", "angle_filtre_deg",
     "vitesse_filtree_ms", "cap_deg", "engage", "angle_barre_mesure_deg", "tranche",
     "points", "pente", "ordonnee", "pente_angle", "vitesse2_presente", "vitesse2_base",
-    "barre_prevue_deg", "correction_deg", "etat", "motif")
+    "barre_prevue_deg", "correction_deg", "etat", "motif",
+    # Ajout du 2026-11-28 (en fin de ligne : les colonnes précédentes ne bougent pas).
+    # Les colonnes « brut » ci-dessus = vent REÇU, avant le filtre de 1 s ; au banc, il est
+    # déjà corrigé de la gîte et du mât. Celles-ci = vent de la tête de mât, avant correction,
+    # pour comparer les deux en mer en mode fantôme. Vides si non fournies.
+    "angle_tete_mat_deg", "vitesse_tete_mat_ms")
 
 
 @dataclass(frozen=True)
@@ -188,7 +193,8 @@ class AnticipationVent:
     # ------------------------------------------------------------- un pas
     def mettre_a_jour(self, t: float, dt: float, mesure, angle_barre_deg: float,
                       taux_lacet_dps: float, ecart_cap_deg: float, cap_deg: float,
-                      engage: bool = True) -> EtatAnticipation:
+                      engage: bool = True, vent_tete_mat=None) -> EtatAnticipation:
+        """`vent_tete_mat` : mesure avant correction, journalisée seulement (jamais utilisée)."""
         c = self.cfg
         motif, age = "", float("nan")
         brut_a = brut_v = float("nan")
@@ -274,7 +280,9 @@ class AnticipationVent:
                 "" if mod is None else f"{mod[3]:.5f}",
                 "" if x is None else f"{x:.2f}", "" if self.x_base is None else f"{self.x_base:.2f}",
                 "" if math.isnan(barre_prevue) else f"{barre_prevue:.2f}", f"{correction:.3f}",
-                etat.etat, motif])
+                etat.etat, motif,
+                "" if vent_tete_mat is None else f"{vent_tete_mat.angle_deg:.1f}",
+                "" if vent_tete_mat is None else f"{vent_tete_mat.vitesse_ms:.2f}"])
         return etat
 
     def fermer(self):
