@@ -56,11 +56,18 @@ from vent_sim import (Bascule, ConfigVent, Renforcement, VentReel, apparent_au_p
                       apparent_en_tete_de_mat)
 import os as _os
 from anticipation_vent import AnticipationVent, charger_config
+from anticipation_mcr import AnticipationMCR
+from anticipation_op import ObservateurPerturbation, charger_config_op
 from voilure_sim import PROFILS, ProfilVoilier, Voilure
 
 CONFIG_ANTICIPATION = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
                                     "anticipation_vent.json")
 MODES_ANTICIPATION = ("aucune", "fantome", "active")
+CONFIG_OBSERVATEUR = _os.path.join(_os.path.dirname(_os.path.abspath(__file__)),
+                                   "anticipation_op.json")
+# Étape 2b (2026-11-28) : « lots » = anticipation_vent (CON-009, défaut) ;
+# « mcr » = même modèle en moindres carrés récursifs ; « op » = observateur de perturbation
+ALGOS_ANTICIPATION = ("lots", "mcr", "op")
 
 HAUTEUR_MAT_M = 8.5        # HYPOTHÈSE : tête de mât au-dessus du centre de rotation (Capri 22 à mesurer)
 AWS_REFERENCE_MS = 7.0     # vent apparent pour lequel la gîte vaut gite_par_vent_deg (vent de travers)
@@ -280,7 +287,8 @@ def executer(scenario: Scenario, reglage: dict, graine: int = 1,
              anticipation: str | None = None,
              params_anticipation: dict | None = None,
              chemin_journal_anticipation: str | None = None,
-             voilier=None) -> dict:
+             voilier=None,
+             algo_anticipation: str = "lots") -> dict:
     """Joue un scénario avec un réglage ; retourne les indicateurs.
 
     fusion      : « complementaire » (défaut) ou « mahony »
@@ -297,7 +305,9 @@ def executer(scenario: Scenario, reglage: dict, graine: int = 1,
     anticipation : « aucune », « fantome » (calcule et journalise, n'agit pas) ou
                   « active » (la correction s'ajoute à l'angle voulu du PID : AU BANC
                   SEULEMENT) ; None = celle du scénario.
-    params_anticipation : remplace des constantes de anticipation_vent.json.
+    params_anticipation : remplace des constantes de anticipation_vent.json (ou de
+                  anticipation_op.json si algo_anticipation = « op »).
+    algo_anticipation : « lots » (défaut, CON-009), « mcr » ou « op » (étape 2b).
     voilier     : profil de voilure (nom de voilure_sim.PROFILS ou ProfilVoilier) qui
                   remplace celui du scénario ; il remplace aussi la loi simple de gîte
                   et l'ardeur du scénario (k_gite_lacet).
@@ -330,8 +340,18 @@ def executer(scenario: Scenario, reglage: dict, graine: int = 1,
     if mode_ant == "active" and not hasattr(regulateur, "anticipation_deg"):
         raise ValueError("anticipation active : seulement avec pid_position "
                          "(pypilot n'a pas d'entrée pour une correction de barre)")
-    ant = (AnticipationVent(charger_config(CONFIG_ANTICIPATION, **(params_anticipation or {})),
-                            chemin_journal_anticipation) if mode_ant != "aucune" else None)
+    if algo_anticipation not in ALGOS_ANTICIPATION:
+        raise ValueError(f"algorithme d'anticipation inconnu {algo_anticipation!r} ; "
+                         f"possibles : {', '.join(ALGOS_ANTICIPATION)}")
+    ant = None
+    if mode_ant != "aucune":
+        p_ant = params_anticipation or {}
+        if algo_anticipation == "op":
+            ant = ObservateurPerturbation(charger_config_op(CONFIG_OBSERVATEUR, **p_ant),
+                                          chemin_journal_anticipation)
+        else:
+            classe = AnticipationMCR if algo_anticipation == "mcr" else AnticipationVent
+            ant = classe(charger_config(CONFIG_ANTICIPATION, **p_ant), chemin_journal_anticipation)
     correcteur_ant = CorrecteurMat(HAUTEUR_MAT_M) if ant is not None else None
     vent = VentReel(scenario.vent, graine) if scenario.vent is not None else None
     mode_vent = None

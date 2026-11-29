@@ -1,0 +1,14 @@
+{
+  "_lisez_moi": "Constantes de l'observateur de perturbation (étape 2b, 2026-11-28). Valeurs de DÉPART pour le banc simulé. K et T sont ceux du bateau du banc (hypothèse, bateau de 12 m des simulations du 2026-10-28) : sur le Capri 22, ils sont inconnus, à mesurer par un virage à barre fixe.",
+  "K_par_s": 0.19,
+  "T_s": 2.26,
+  "_modele": "Nomoto : T · variation du lacet + lacet = K · (barre + perturbation). L'essai les fausse de ±30 % pour voir si l'observateur tient",
+  "tau_s": 2.0,
+  "_tau_s": "Filtre de l'observateur : plus court = réagit plus vite, mais laisse passer plus de bruit du gyroscope et des vagues",
+  "base_lente_s": 60.0,
+  "_base_lente_s": "Comme l'anticipation par le vent : la correction ne porte que sur l'écart à la perturbation habituelle ; le terme intégral garde le reste",
+  "borne_deg": 10.0,
+  "demarrage_s": 10.0,
+  "_demarrage_s": "Temps pour que les filtres s'établissent : correction à 0 pendant ce temps",
+  "lacet_max_plausible_dps": 30.0
+}

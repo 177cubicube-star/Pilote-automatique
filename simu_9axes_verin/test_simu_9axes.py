@@ -908,6 +908,106 @@ class TestAnticipation(unittest.TestCase):
                          [0.0, 0.5, 1.0, 0.5, 0.0])
 
 
+class TestEtape2b(unittest.TestCase):
+    """Étape 2b (2026-11-28) : moindres carrés récursifs et observateur de perturbation."""
+    CHEMIN = os.path.join(ICI, "anticipation_vent.json")
+    CHEMIN_OP = os.path.join(ICI, "anticipation_op.json")
+
+    def _vent(self, t, angle, vitesse):
+        from nmea_mwv import MesureVent
+        return MesureVent(t, angle, vitesse, "R")
+
+    def _mcr(self, **r):
+        from anticipation_mcr import AnticipationMCR
+        from anticipation_vent import charger_config
+        return AnticipationMCR(charger_config(self.CHEMIN, **r))
+
+    # --- moindres carrés récursifs
+    def test_mcr_retrouve_la_loi(self):
+        ant = self._mcr(filtre_vent_s=0.0, regime_variation_vent_max_ms2=10.0)
+        TestAnticipation._apprendre(self, ant, pente=0.05)
+        mod = ant.modele(ant.tranche(ant.angle_base))
+        self.assertAlmostEqual(mod[1], 0.05, places=3)
+        self.assertAlmostEqual(mod[0], 1.0, places=1)
+
+    def test_mcr_meme_loi_que_les_lots_avec_bruit(self):
+        from anticipation_vent import AnticipationVent, charger_config
+        r = {"filtre_vent_s": 0.0, "regime_variation_vent_max_ms2": 10.0}
+        lots, mcr = AnticipationVent(charger_config(self.CHEMIN, **r)), self._mcr(**r)
+        for a in (lots, mcr):
+            TestAnticipation._apprendre(self, a, pente=0.05, bruit=0.3)
+        pl = lots.modele(lots.tranche(lots.angle_base))[1]
+        pm = mcr.modele(mcr.tranche(mcr.angle_base))[1]
+        self.assertAlmostEqual(pm, pl, delta=0.01)
+
+    def test_mcr_oublie_l_ancienne_loi(self):
+        ant = self._mcr(filtre_vent_s=0.0, regime_variation_vent_max_ms2=10.0)
+        t = TestAnticipation._apprendre(self, ant, pente=0.05, duree=600)
+        TestAnticipation._apprendre(self, ant, pente=0.10, duree=1800, t0=t)   # 3 mémoires plus tard
+        self.assertAlmostEqual(ant.modele(ant.tranche(ant.angle_base))[1], 0.10, delta=0.01)
+
+    def test_mcr_pas_de_modele_sans_assez_de_points(self):
+        ant = self._mcr(filtre_vent_s=0.0, regime_variation_vent_max_ms2=10.0)
+        TestAnticipation._apprendre(self, ant, pente=0.05, duree=60)          # 60 points < 120
+        self.assertIsNone(ant.modele(ant.tranche(ant.angle_base)))
+
+    def test_mcr_refuse_modele_angle(self):
+        with self.assertRaises(ValueError):
+            self._mcr(modele_angle=True)
+
+    # --- observateur de perturbation
+    def _nomoto(self, op, K=0.19, T=2.26, barre=2.0, saut_t=30.0, saut=-3.0, duree=60.0, dt=0.05):
+        """Bateau de Nomoto qui tient `barre` ; la perturbation saute de `saut` à saut_t."""
+        r, t, avant = 0.0, 0.0, None
+        while t < duree:
+            p = (-barre) + (saut if t >= saut_t else 0.0)    # avant le saut : équilibre, lacet nul
+            r += (K * (barre + p) - r) / T * dt
+            e = op.mettre_a_jour(t, dt, None, barre, r, 0.0, 0.0)
+            if avant is None and t >= saut_t - dt:
+                avant = op.perturbation
+            t += dt
+        return avant, e
+
+    def _op(self, **r):
+        from anticipation_op import ObservateurPerturbation, charger_config_op
+        return ObservateurPerturbation(charger_config_op(self.CHEMIN_OP, **r))
+
+    def test_op_retrouve_une_perturbation_connue(self):
+        op = self._op()
+        avant, e = self._nomoto(op)
+        self.assertAlmostEqual(avant, -2.0, delta=0.05)        # la barre ardente tenue
+        self.assertAlmostEqual(op.perturbation, -5.0, delta=0.1)
+        self.assertGreater(e.correction_deg, 1.0)               # coup de barre contraire
+        self.assertEqual(e.motif, "")
+
+    def test_op_modele_faux_garde_le_bon_sens(self):
+        for f in (0.7, 1.3):
+            op = self._op(K_par_s=0.19 * f, T_s=2.26 * f)
+            _, e = self._nomoto(op)
+            self.assertGreater(e.correction_deg, 0.5)
+
+    def test_op_borne_et_garde_fous(self):
+        op = self._op(borne_deg=1.0)
+        _, e = self._nomoto(op, saut=-20.0)
+        self.assertEqual(e.correction_deg, 1.0)
+        op = self._op()
+        self.assertEqual(op.mettre_a_jour(0.0, 0.05, None, 0.0, 0.0, 0, 0).motif, "demarrage")
+        self.assertEqual(op.mettre_a_jour(0.05, 0.05, None, 0.0, 99.0, 0, 0).motif, "hors_plage")
+        self.assertEqual(op.mettre_a_jour(20.0, 0.05, None, 0.0, 0.0, 0, 0, engage=False).motif, "veille")
+        with self.assertRaises(ValueError):
+            self._op(K_par_s=0.0)
+
+    # --- au banc
+    def test_banc_accepte_les_trois_algorithmes(self):
+        scn = replace(banc.SCENARIOS["renfort_compas"], duree_s=120.0)
+        reg = {"type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0}
+        for algo in ("mcr", "op"):
+            r = banc.executer(scn, reg, anticipation="active", algo_anticipation=algo)
+            self.assertTrue(math.isfinite(r["erreur_p95_deg"]))
+        with self.assertRaises(ValueError):
+            banc.executer(scn, reg, algo_anticipation="kalman")
+
+
 class TestBancHonnete(unittest.TestCase):
     """Étape 1 : profils de voiliers dont la physique diffère des hypothèses des algorithmes."""
 

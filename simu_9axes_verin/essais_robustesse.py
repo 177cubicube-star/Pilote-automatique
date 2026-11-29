@@ -35,8 +35,19 @@ if ICI not in sys.path:
 import banc  # noqa: E402
 from voilure_sim import PROFILS  # noqa: E402
 
-VARIANTES = {"fantome": ("fantome", None), "active": ("active", None),
-             "active_angle": ("active", {"modele_angle": True})}
+# variante -> (mode d'anticipation, constantes remplacées, algorithme)
+VARIANTES = {"fantome": ("fantome", None, "lots"), "active": ("active", None, "lots"),
+             "active_angle": ("active", {"modele_angle": True}, "lots"),
+             # étape 2b (2026-11-28) : moindres carrés récursifs, observateur de perturbation
+             "mcr_fantome": ("fantome", None, "mcr"), "mcr_active": ("active", None, "mcr"),
+             "op_fantome": ("fantome", None, "op"), "op_active": ("active", None, "op"),
+             # modèle du bateau volontairement faux (K et T de ±30 %) : le Capri 22 est inconnu
+             "op_active_k_t_moins30": ("active", {"K_par_s": 0.19 * 0.7, "T_s": 2.26 * 0.7}, "op"),
+             "op_active_k_t_plus30": ("active", {"K_par_s": 0.19 * 1.3, "T_s": 2.26 * 1.3}, "op"),
+             # filtre plus lent : moins de vagues chassées (ajoutées après un premier essai où le
+             # vérin travaillait 4,5 fois plus avec tau_s = 2 s)
+             "op_active_tau6": ("active", {"tau_s": 6.0}, "op"),
+             "op_active_tau12": ("active", {"tau_s": 12.0}, "op")}
 COLONNES = (("erreur_p95_deg", "p95°", "{:5.2f}"), ("renfort_erreur_max_deg", "rafale max°", "{:11.2f}"),
             ("renfort_variation_barre_deg", "Δbarre°", "{:7.2f}"), ("prevision_erreur_deg", "prévision°", "{:10.2f}"),
             ("parcours_mm_min", "vérin", "{:5.0f}"),
@@ -82,27 +93,28 @@ def main(argv=None) -> int:
     os.makedirs(args.sortie, exist_ok=True)
     lignes = []
     print(f"SIMULÉ — scénario {scn.nom}, graines {args.graines}. Profils plausibles, pas mesurés.\n")
-    entete = f"  {'réglage':24s} {'variante':13s}" + " ".join(f"{t:>{len(g.format(0.0))}s}" for _, t, g in COLONNES)
+    entete = f"  {'réglage':24s} {'variante':22s}" + " ".join(f"{t:>{len(g.format(0.0))}s}" for _, t, g in COLONNES)
     for p in profils:
         print(f"=== {p} : {PROFILS[p].description}")
         print(entete)
         for r in reglages:
             for v in variantes:
-                mode, params = VARIANTES[v]
+                mode, params, algo = VARIANTES[v]
                 rs = [banc.executer(scn, tous[r], g, fusion="mahony", voilier=p, anticipation=mode,
-                                    params_anticipation=params) for g in graines]
+                                    params_anticipation=params, algo_anticipation=algo)
+                      for g in graines]
                 moy = {k: sum(x.get(k, float("nan")) for x in rs) / len(rs) for k, _, _ in COLONNES}
-                print(f"  {r:24s} {v:13s}" + " ".join(_cellule(moy[c], g) for c, _, g in COLONNES))
+                print(f"  {r:24s} {v:22s}" + " ".join(_cellule(moy[c], g) for c, _, g in COLONNES))
                 lignes.append({"profil": p, "reglage": r, "variante": v, **moy})
         print()
     print("=== Pire cas sur les profils (le plus grand écart p95 et en rafale)")
-    print(f"  {'réglage':24s} {'variante':13s}{'p95° pire':>10s}{'profil':>22s}{'rafale max° pire':>18s}{'profil':>22s}")
+    print(f"  {'réglage':24s} {'variante':22s}{'p95° pire':>10s}{'profil':>22s}{'rafale max° pire':>18s}{'profil':>22s}")
     for r in reglages:
         for v in variantes:
             sel = [x for x in lignes if x["reglage"] == r and x["variante"] == v]
             a = max(sel, key=lambda x: x["erreur_p95_deg"])
             b = max(sel, key=lambda x: x["renfort_erreur_max_deg"])
-            print(f"  {r:24s} {v:13s}{a['erreur_p95_deg']:10.2f}{a['profil']:>22s}"
+            print(f"  {r:24s} {v:22s}{a['erreur_p95_deg']:10.2f}{a['profil']:>22s}"
                   f"{b['renfort_erreur_max_deg']:18.2f}{b['profil']:>22s}")
     chemin = os.path.join(args.sortie, f"essais_robustesse_{datetime.now():%Y%m%d-%H%M%S}.csv")
     with open(chemin, "w", newline="", encoding="utf-8") as f:

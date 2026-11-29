@@ -55,6 +55,8 @@ remplacer : là-bas, c'est le vrai pypilot et le vrai `motor.ino` qui tournent.
 | `essais_vent.py` | Ligne de commande : variantes du mode vent × scénarios de vent → tableau + CSV |
 | `anticipation_vent.py` | **Anticipation de la barre par le vent (CON-009)**, apprise sur les 10 dernières minutes ; mode fantôme |
 | `anticipation_vent.json` | Toutes ses constantes (CON-009 : dans un fichier, pas dans le code) |
+| `anticipation_mcr.py` | Étape 2b : même anticipation, modèle tenu par moindres carrés récursifs à oubli |
+| `anticipation_op.py` + `.json` | Étape 2b : observateur de perturbation (Nomoto), ne regarde pas le vent |
 | `essais_anticipation.py` | Ligne de commande : le vent forcit et tourne, avec ou sans anticipation → tableau + CSV |
 | `voilure_sim.py` | **Banc honnête** : 7 profils de voiliers plausibles dont la physique diffère des hypothèses des algorithmes |
 | `essais_robustesse.py` | Matrice de robustesse : profils × réglages × variantes, avec le pire cas |
@@ -469,6 +471,73 @@ la règle « virage ». L'ancienne règle est gardée sous `pid_moyen_zone_erreu
 résultats d'avant le 2026-11-28** : leur `pid_moyen` est l'actuel
 `pid_moyen_zone_erreur`. `pid_doux` et `pid_nerveux` gardent la règle d'origine :
 ils ont le même piège, non corrigé.
+
+## Étape 2b : moindres carrés récursifs contre observateur de perturbation (2026-11-28)
+
+### Les candidats
+
+- **Lots** (l'actuel, CON-009) : barre = a + b × vitesse², moindres carrés refaits
+  sur les points des 10 dernières minutes.
+- **MCR** (`anticipation_mcr.py`) : le même modèle, corrigé à chaque point, avec un
+  oubli progressif (mémoire effective de 10 min). Mêmes garde-fous.
+- **OP** (`anticipation_op.py`) : ne regarde pas le vent. À partir du gyroscope et
+  de l'angle de barre, et du modèle de Nomoto du bateau (K, T), il chiffre la
+  poussée qui dévie le bateau et prépare le coup de barre contraire. Filtre de
+  τ secondes (2 s par défaut). La correction ne porte, comme pour l'actuel, que sur
+  l'écart à une base lente de 60 s.
+
+Au banc : `banc.executer(..., algo_anticipation="lots" | "mcr" | "op")` ; variantes
+`mcr_*` et `op_*` de `essais_robustesse.py`. `pid_moyen` = règle « virage ».
+
+### Critères, écrits avant les essais
+
+Un candidat gagne s'il fait mieux que le **pire cas actuel en rafale (4,52°)** sans
+plus de **20 % de course de vérin** en plus que l'actuel. Les variantes `op_active_tau6`
+et `op_active_tau12` ont été ajoutées après un premier essai à 1 graine (vérin
+4,5 fois plus sollicité), **avant** la matrice ; le critère n'a pas changé.
+
+### Ce que montre la comparaison (SIMULÉ, banc v4, 7 profils, 3 graines)
+
+Fichiers : `resultats/sortie_etape2b_renfort_2026-11-28.txt` et
+`resultats/sortie_etape2b_pas20_2026-11-28.txt`. Pire cas sur les profils
+(toujours `tout`), vérin sur ce profil :
+
+| Variante | Rafale max (pire) | p95 (pire) | Vérin (`tout`) | Prévision (`tout`) | Verdict |
+|---|---|---|---|---|---|
+| Lots, active (actuel) | 4,52° | 3,97° | 90 mm/min | 2,17° | référence |
+| MCR, active | 4,51° | 3,97° | 89 | 2,22° | **perd** : identique à l'actuel |
+| OP, τ = 2 s | 3,29° | 3,06° | 407 (× 4,5) | 1,47° | **perd** : vérin |
+| OP, τ = 6 s | 3,77° | 3,29° | 209 (× 2,3) | 2,27° | **perd** : vérin |
+| OP, τ = 12 s | 4,32° | 3,65° | 150 (+ 67 %) | 2,99° | **perd** : vérin |
+| OP, K et T faux de −30 % | 3,15° | 3,00° | 419 | 1,52° | perd : vérin |
+| OP, K et T faux de +30 % | 3,40° | 3,11° | 401 | 1,44° | perd : vérin |
+
+**Aucun candidat ne passe le critère.**
+
+Lecture, dans ce modèle :
+- **MCR n'apporte rien** : sur les mêmes points et avec la même forme de modèle,
+  il retrouve la même loi (à 0,01° près). Le plafond est la forme du modèle, pas la
+  façon de le calculer.
+- **OP tient ce qu'il promet sur l'écart de cap** : −27 % sur le pire cas en rafale
+  et une meilleure prévision (1,47° contre 2,17°), sur chaque profil.
+- **…et il est robuste à l'inconnue du bateau** : avec K et T faux de ±30 %, il fait
+  aussi bien qu'avec les bons. Le modèle de Nomoto n'a pas besoin d'être exact.
+- **Son prix est le vérin** : il chasse aussi les vagues, qui sont des
+  perturbations comme les autres. Un filtre plus lent réduit le surcoût, mais
+  enlève le gain en même temps (τ = 12 s : +67 % de vérin pour −4 % d'écart).
+- **Un défaut sur les changements de cap** : sur `tout`, avec OP actif, le cap
+  n'entre jamais dans ±2° de façon durable après un pas de 20° (`rép.s` : jamais),
+  alors que le dépassement reste faible (2,4 à 2,8°). Les autres profils ne
+  montrent pas ce défaut. Cause non cherchée.
+
+### Pistes (proposées, non faites)
+
+- Ne laisser passer à l'OP que les perturbations **plus lentes que les vagues**
+  (filtre passe-bande, ou correction appliquée seulement quand le vent change),
+  pour garder le gain sans chasser la houle.
+- Comprendre le défaut de réponse de l'OP sur `tout` avant toute autre chose.
+- Mesurer K et T sur le Capri 22 (virage à barre fixe), même si l'OP s'est montré
+  tolérant.
 
 ## Voir le banc dans Signal K
 

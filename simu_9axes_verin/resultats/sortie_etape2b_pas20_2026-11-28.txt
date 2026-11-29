@@ -1,0 +1,93 @@
+Commande : python -I -X utf8 essais_robustesse.py --scenario pas20_ardent --reglages pid_moyen --variantes fantome,active,mcr_active,op_active,op_active_tau6,op_active_tau12,op_active_k_t_moins30,op_active_k_t_plus30   (exécutée le 2026-11-28, poste Windows, Python 3.14 ; banc v4 ; pid_moyen = règle « virage » ; étape 2b, comparaison figée)
+
+SIMULÉ — scénario pas20_ardent, graines 1,2,3. Profils plausibles, pas mesurés.
+
+=== reference : Physique du banc v3 (contrôle : doit redonner les mêmes chiffres)
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome                1.99           —       —          —    96   2.0   55.8
+  pid_moyen                active                 1.97           —       —          —    96   2.0   57.0
+  pid_moyen                mcr_active             1.97           —       —          —    96   2.0   57.0
+  pid_moyen                op_active              1.97           —       —          —   413   2.1   57.1
+  pid_moyen                op_active_tau6         2.02           —       —          —   213   2.1   57.2
+  pid_moyen                op_active_tau12        2.03           —       —          —   155   2.1   57.1
+  pid_moyen                op_active_k_t_moins30  1.98           —       —          —   425   2.6   49.6
+  pid_moyen                op_active_k_t_plus30   1.98           —       —          —   408   2.5   62.8
+
+=== ardent : Comme la référence, ardeur 0,40 (banc v3, renfort_compas_ardent)
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome                2.25           —       —          —   117   2.3  121.6
+  pid_moyen                active                 2.21           —       —          —   116   2.3   87.3
+  pid_moyen                mcr_active             2.21           —       —          —   116   2.3   87.3
+  pid_moyen                op_active              2.16           —       —          —   464   2.2   58.1
+  pid_moyen                op_active_tau6         2.29           —       —          —   244   2.3  118.4
+  pid_moyen                op_active_tau12        2.27           —       —          —   182   2.3  119.4
+  pid_moyen                op_active_k_t_moins30  2.14           —       —          —   479   2.8   69.1
+  pid_moyen                op_active_k_t_plus30   2.19           —       —          —   458   2.5   67.7
+
+=== ardeur_progressive : L'ardeur grandit avec la gîte : 0,20 à plat, 0,60 à 20°
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome                2.50           —       —          —   138   3.0  164.7
+  pid_moyen                active                 2.42           —       —          —   136   2.9  164.4
+  pid_moyen                mcr_active             2.42           —       —          —   136   2.9  164.4
+  pid_moyen                op_active              2.23           —       —          —   519   2.4  140.8
+  pid_moyen                op_active_tau6         2.42           —       —          —   277   2.7  159.9
+  pid_moyen                op_active_tau12        2.46           —       —          —   209   2.9  162.3
+  pid_moyen                op_active_k_t_moins30  2.20           —       —          —   537   2.9   70.9
+  pid_moyen                op_active_k_t_plus30   2.28           —       —          —   511   2.8  157.3
+
+=== gite_lente : Ardent, la force s'établit en 3 s (retard entre la rafale et la gîte)
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome                2.19           —       —          —   115   2.1   84.2
+  pid_moyen                active                 2.22           —       —          —   116   2.2   83.8
+  pid_moyen                mcr_active             2.19           —       —          —   116   2.2   83.8
+  pid_moyen                op_active              2.17           —       —          —   463   2.1   56.9
+  pid_moyen                op_active_tau6         2.24           —       —          —   242   2.1   72.2
+  pid_moyen                op_active_tau12        2.24           —       —          —   179   2.2   72.8
+  pid_moyen                op_active_k_t_moins30  2.14           —       —          —   478   2.7   48.8
+  pid_moyen                op_active_k_t_plus30   2.18           —       —          —   456   2.6   66.6
+
+=== voiles_irregulieres : Table de gîte irrégulière et couple direct des voiles, ardeur 0,25
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome                2.33           —       —          —   112   2.6  143.8
+  pid_moyen                active                 2.27           —       —          —   114   2.4  102.4
+  pid_moyen                mcr_active             2.27           —       —          —   114   2.5  102.3
+  pid_moyen                op_active              2.16           —       —          —   434   2.3   59.1
+  pid_moyen                op_active_tau6         2.33           —       —          —   231   2.4  116.7
+  pid_moyen                op_active_tau12        2.35           —       —          —   172   2.4  118.2
+  pid_moyen                op_active_k_t_moins30  2.11           —       —          —   447   2.8   49.5
+  pid_moyen                op_active_k_t_plus30   2.21           —       —          —   428   2.6   67.7
+
+=== polaire : La vitesse suit le vent et l'allure (safran en vitesse²), ardeur 0,30
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome                2.18           —       —          —   100   2.7   95.5
+  pid_moyen                active                 2.17           —       —          —   101   2.7   69.6
+  pid_moyen                mcr_active             2.16           —       —          —   100   2.7   69.6
+  pid_moyen                op_active              2.21           —       —          —   399   2.1   58.0
+  pid_moyen                op_active_tau6         2.33           —       —          —   213   2.4   64.7
+  pid_moyen                op_active_tau12        2.31           —       —          —   157   2.6   64.7
+  pid_moyen                op_active_k_t_moins30  2.17           —       —          —   408   2.7   68.7
+  pid_moyen                op_active_k_t_plus30   2.24           —       —          —   395   2.8   68.7
+
+=== tout : Tout à la fois (ardeur 0,15 + 0,01/°, retard 3 s, voiles irrégulières à couple modéré, polaire) : environ 9° de barre ardente en permanence
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome                2.59           —       —          —   110   2.9  116.8
+  pid_moyen                active                 2.56           —       —          —   110   2.8  116.8
+  pid_moyen                mcr_active             2.58           —       —          —   110   2.9  116.8
+  pid_moyen                op_active              2.36           —       —          —   422   2.4 jamais
+  pid_moyen                op_active_tau6         2.50           —       —          —   230   2.6 jamais
+  pid_moyen                op_active_tau12        2.51           —       —          —   171   2.6 jamais
+  pid_moyen                op_active_k_t_moins30  2.28           —       —          —   433   2.6 jamais
+  pid_moyen                op_active_k_t_plus30   2.44           —       —          —   417   2.8 jamais
+
+=== Pire cas sur les profils (le plus grand écart p95 et en rafale)
+  réglage                  variante               p95° pire                profil  rafale max° pire                profil
+  pid_moyen                fantome                     2.59                  tout               nan             reference
+  pid_moyen                active                      2.56                  tout               nan             reference
+  pid_moyen                mcr_active                  2.58                  tout               nan             reference
+  pid_moyen                op_active                   2.36                  tout               nan             reference
+  pid_moyen                op_active_tau6              2.50                  tout               nan             reference
+  pid_moyen                op_active_tau12             2.51                  tout               nan             reference
+  pid_moyen                op_active_k_t_moins30       2.28                  tout               nan             reference
+  pid_moyen                op_active_k_t_plus30        2.44                  tout               nan             reference
+
+Résultats : C:\Users\mat_g\Documents\Claude\Projects\Pilote automatique\simu_9axes_verin\resultats\essais_robustesse_20261128-202546.csv
