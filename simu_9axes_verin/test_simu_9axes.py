@@ -1105,16 +1105,17 @@ class TestBancHonnete(unittest.TestCase):
         self.assertEqual(construire_regulateur(gains["pid_moyen"]).zone_integrale_sur, "virage")
         self.assertEqual(construire_regulateur(gains["pid_moyen_zone_erreur"]).zone_integrale_sur, "erreur")
 
-    def test_pid_nerveux_lie_au_virage_pid_doux_inchange(self):
-        # Étape 2c (2026-11-29) : pid_nerveux promu ; pid_doux non promu (critère 3).
+    def test_pid_nerveux_et_pid_doux_lies_au_virage(self):
+        # Étape 2c (2026-11-29) : pid_nerveux promu ; pid_doux promu par exception
+        # au critère 3 (décision de Mathieu). Anciennes règles gardées.
         with open(os.path.join(ICI, "gains_pid.json"), encoding="utf-8") as f:
             gains = json.load(f)
-        self.assertEqual(construire_regulateur(gains["pid_nerveux"]).zone_integrale_sur, "virage")
-        self.assertEqual(construire_regulateur(gains["pid_nerveux_zone_erreur"]).zone_integrale_sur, "erreur")
-        self.assertEqual(construire_regulateur(gains["pid_doux"]).zone_integrale_sur, "erreur")
-        for nom in ("pid_nerveux", "pid_nerveux_zone_erreur"):
-            g = {k: v for k, v in gains[nom].items() if not k.startswith("_")}
-            self.assertEqual((g["kp"], g["ki"], g["kd"]), (2.0, 0.08, 3.0))
+        for nom, k in (("pid_nerveux", (2.0, 0.08, 3.0)), ("pid_doux", (0.8, 0.02, 1.5))):
+            self.assertEqual(construire_regulateur(gains[nom]).zone_integrale_sur, "virage")
+            self.assertEqual(construire_regulateur(gains[nom + "_zone_erreur"]).zone_integrale_sur, "erreur")
+            for variante in (nom, nom + "_zone_erreur", nom + "_virage"):
+                g = gains[variante]
+                self.assertEqual((g["kp"], g["ki"], g["kd"]), k)
 
     def test_zone_virage_changement_de_cap(self):
         r = banc.executer(banc.SCENARIOS["calme_pas20"],

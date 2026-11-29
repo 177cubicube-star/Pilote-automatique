@@ -1,0 +1,45 @@
+Commande : python -I -X utf8 essais_robustesse.py --variantes fantome --reglages pid_doux,pid_doux_virage   (exécutée le 2026-11-29, poste Windows, Python 3.14.5 ; banc v4 ; étape 2c, vérification après la promotion de pid_doux)
+
+SIMULÉ — scénario renfort_compas, graines 1,2,3. Profils plausibles, pas mesurés.
+
+=== reference : Physique du banc v3 (contrôle : doit redonner les mêmes chiffres)
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux                 fantome                2.43        2.37   -1.17       0.92    32     —      —
+  pid_doux_virage          fantome                2.43        2.37   -1.17       0.92    32     —      —
+
+=== ardent : Comme la référence, ardeur 0,40 (banc v3, renfort_compas_ardent)
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux                 fantome                3.76        4.14   -3.19       2.32    52     —      —
+  pid_doux_virage          fantome                3.76        4.14   -3.19       2.32    52     —      —
+
+=== ardeur_progressive : L'ardeur grandit avec la gîte : 0,20 à plat, 0,60 à 20°
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux                 fantome                5.50        7.03   -5.31       3.86    75     —      —
+  pid_doux_virage          fantome                5.50        7.03   -5.31       3.86    75     —      —
+
+=== gite_lente : Ardent, la force s'établit en 3 s (retard entre la rafale et la gîte)
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux                 fantome                3.68        3.90   -3.17       2.73    49     —      —
+  pid_doux_virage          fantome                3.68        3.90   -3.17       2.73    49     —      —
+
+=== voiles_irregulieres : Table de gîte irrégulière et couple direct des voiles, ardeur 0,25
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux                 fantome                3.66        4.01   -3.02       2.07    52     —      —
+  pid_doux_virage          fantome                3.66        4.01   -3.02       2.07    52     —      —
+
+=== polaire : La vitesse suit le vent et l'allure (safran en vitesse²), ardeur 0,30
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux                 fantome                3.30        2.88   -1.09       0.66    38     —      —
+  pid_doux_virage          fantome                3.30        2.88   -1.09       0.66    38     —      —
+
+=== tout : Tout à la fois (ardeur 0,15 + 0,01/°, retard 3 s, voiles irrégulières à couple modéré, polaire) : environ 9° de barre ardente en permanence
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux                 fantome                7.33        7.55   -3.23       3.36    51     —      —
+  pid_doux_virage          fantome                7.33        7.55   -3.23       3.36    51     —      —
+
+=== Pire cas sur les profils (le plus grand écart p95 et en rafale)
+  réglage                  variante               p95° pire                profil  rafale max° pire                profil
+  pid_doux                 fantome                     7.33                  tout              7.55                  tout
+  pid_doux_virage          fantome                     7.33                  tout              7.55                  tout
+
+Résultats : C:\Users\mat_g\Documents\Claude\Projects\Pilote automatique\simu_9axes_verin\resultats\essais_robustesse_20261129-132336.csv

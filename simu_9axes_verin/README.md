@@ -470,8 +470,9 @@ la règle « virage ». L'ancienne règle est gardée sous `pid_moyen_zone_erreu
 `pid_moyen_sans_bande_morte` suit `pid_moyen`. **Attention en relisant les
 résultats d'avant le 2026-11-28** : leur `pid_moyen` est l'actuel
 `pid_moyen_zone_erreur`. `pid_doux` et `pid_nerveux` gardent la règle d'origine :
-ils ont le même piège, non corrigé. *Précision du 2026-11-29 : `pid_nerveux` est
-passé à la règle « virage » ; `pid_doux` la garde (voir « Étape 2c »).*
+ils ont le même piège, non corrigé. *Précision du 2026-11-29 : `pid_nerveux`, puis
+`pid_doux` (par exception au critère 3), sont passés à la règle « virage » (voir
+« Étape 2c »).*
 
 ## Étape 2b : moindres carrés récursifs contre observateur de perturbation (2026-11-28)
 
@@ -588,6 +589,45 @@ Verdict selon les critères :
 - Lecture, à juger par Mathieu : sur `tout`, le surplus de vérin vient de ce que le bateau est **enfin tenu**. Le critère 3 pénalise ici un réglage qui travaille parce qu'il corrige. Ce n'est pas une raison pour changer le critère après coup. Changer le critère, ou accepter `pid_doux_virage` malgré lui, demande sa décision. Même avec la nouvelle règle, `pid_doux` reste hors de la cible de DEC-013 sur `tout` (p95 de 7,33°).
 
 Tests : 115, `OK` (poste Windows, 2026-11-29). Node-RED : 14 sur 14.
+
+### Exception au critère 3 : `pid_doux` promu (décision de Mathieu, 2026-11-29)
+
+Après avoir vu les résultats, Mathieu choisit de **promouvoir `pid_doux` malgré le
+critère 3**. C'est une exception assumée. Raison : le surplus de vérin sur `tout`
+(41 → 51 mm/min en renfort, 57 → 69 en pas de 20°) vient de ce que le cap est enfin
+tenu, alors que le piège de l'ancienne règle est un vrai défaut. `pid_doux` utilise
+désormais la règle « virage ». L'ancienne règle est gardée sous
+`pid_doux_zone_erreur`, et `pid_doux_virage` reste comme copie. Vérifié après la
+promotion : `pid_doux` redonne exactement les chiffres de `pid_doux_virage` sur les
+7 profils des deux scénarios (`resultats/sortie_etape2c_verif_pid_doux_renfort_2026-11-29.txt`,
+`…_pas20_2026-11-29.txt`). **Les trois
+réglages PID (`pid_doux`, `pid_moyen`, `pid_nerveux`) suivent maintenant la règle
+« virage ».** Le critère 3 n'est pas réécrit pour cette étape : l'exception est
+notée comme telle.
+
+### Critère 3 révisé, pour les prochaines étapes (2026-11-29)
+
+**Proposé par Claude et adopté par Mathieu le 2026-11-29, APRÈS avoir vu les
+résultats de l'étape 2c.** Il ne s'applique pas
+rétroactivement à 2c, qui reste jugée sur le critère d'origine et sur son exception.
+
+> **Critère 3 (révisé)** : il se juge profil par profil, contre l'ancienne version
+> du même réglage. La nouvelle version peut demander au plus **10 %** de course de
+> vérin en plus. Sur un profil où elle réduit le p95 d'**au moins 30 %**, le
+> surplus permis monte à **50 %, jamais au-delà**.
+
+Raisons de la proposition :
+- « +10 % sauf si le p95 s'améliore de plus de moitié » n'a pas de plafond. Un
+  réglage qui triplerait le vérin passerait, justement sur les bateaux les plus
+  durs à tenir.
+- « Pas plus de vérin que `pid_moyen` » lie le critère à un autre réglage.
+  `pid_nerveux` échouerait toujours, et le critère changerait en silence si
+  `pid_moyen` était modifié.
+
+Contrôle sur les chiffres de 2c (calcul sur les résultats existants, aucun nouvel
+essai) : `pid_doux` sur `tout` réduit son p95 de 68 % et demande +24 % de vérin,
+il passerait (en pas de 20°, p95 −68 % et vérin +21 %, il passerait aussi). Sur
+ses autres profils, le vérin fait de +0 à +7 %. `pid_nerveux` fait 0 %.
 
 ## Voir le banc dans Signal K
 
