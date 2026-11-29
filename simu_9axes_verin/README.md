@@ -470,7 +470,8 @@ la règle « virage ». L'ancienne règle est gardée sous `pid_moyen_zone_erreu
 `pid_moyen_sans_bande_morte` suit `pid_moyen`. **Attention en relisant les
 résultats d'avant le 2026-11-28** : leur `pid_moyen` est l'actuel
 `pid_moyen_zone_erreur`. `pid_doux` et `pid_nerveux` gardent la règle d'origine :
-ils ont le même piège, non corrigé.
+ils ont le même piège, non corrigé. *Précision du 2026-11-29 : `pid_nerveux` est
+passé à la règle « virage » ; `pid_doux` la garde (voir « Étape 2c »).*
 
 ## Étape 2b : moindres carrés récursifs contre observateur de perturbation (2026-11-28)
 
@@ -538,6 +539,55 @@ Lecture, dans ce modèle :
 - Comprendre le défaut de réponse de l'OP sur `tout` avant toute autre chose.
 - Mesurer K et T sur le Capri 22 (virage à barre fixe), même si l'OP s'est montré
   tolérant.
+
+## Étape 2c : règle « virage » pour `pid_doux` et `pid_nerveux` (2026-11-29)
+
+### Pourquoi
+
+`pid_doux` et `pid_nerveux` gardaient la règle d'origine (zone sur l'erreur), donc
+le même piège que l'ancien `pid_moyen`. Le seuil du piège vaut `kp × zone` :
+4° de barre ardente pour `pid_doux` (kp 0,8), 10° pour `pid_nerveux` (kp 2,0).
+Calcul, pas une mesure. Décision de Mathieu le 2026-11-29 (option A) : mesurer,
+puis promouvoir chaque réglage qui passe les critères.
+
+### Critères, écrits avant les essais
+
+Proposés par Claude, acceptés avec le GO de Mathieu. Pour chaque réglage, la
+règle « virage » est adoptée si, sur les 7 profils et les 3 graines (variante
+`fantome`) :
+
+1. `renfort_compas` : son p95 n'est **jamais pire** que celui de la règle
+   d'origine de plus de **0,2°**, quel que soit le profil ;
+2. `pas20_ardent` : son dépassement n'est **jamais pire** que celui de la règle
+   d'origine, quel que soit le profil ;
+3. sa course de vérin ne dépasse pas celle de la règle d'origine de plus de
+   **10 %**, quel que soit le profil et quel que soit le scénario.
+
+Préréglages d'essai : `pid_doux_virage` et `pid_nerveux_virage`, mêmes gains que
+`pid_doux` et `pid_nerveux`, avec la règle `"virage"` et `virage_max_s` = 60 s.
+
+### Ce que montrent les essais (SIMULÉ, banc v4, 7 profils, 3 graines, `fantome`)
+
+Fichiers : `resultats/sortie_etape2c_renfort_2026-11-29.txt` et
+`resultats/sortie_etape2c_pas20_2026-11-29.txt`. p95 et vérin (mm/min), ancienne
+règle → règle « virage » :
+
+| Profil | `pid_doux`, renfort | `pid_doux`, pas de 20° (dépassement) | `pid_nerveux`, renfort | `pid_nerveux`, pas de 20° |
+|---|---|---|---|---|
+| reference | 2,43° → 2,43° · 32 → 32 | 2,1° → 2,1° | identique | identique |
+| ardent | 10,00° → 3,76° · 50 → 52 | 6,8° → 2,5° | identique | identique |
+| ardeur_progressive | 11,22° → 5,50° · 72 → 75 | 6,9° → 3,1° | identique | identique |
+| gite_lente | 10,44° → 3,68° · 46 → 49 | 6,8° → 2,3° | identique | identique |
+| voiles_irregulieres | 12,56° → 3,66° · 50 → 52 | 9,1° → 2,9° | identique | identique |
+| polaire | 13,57° → 3,30° · 36 → 38 | 10,2° → 3,0° | identique | identique |
+| **tout** | **23,13° → 7,33° · 41 → 51 (+24 %)** | **17,3° → 3,6° · vérin 57 → 69 (+21 %)** | 2,91° → 2,87° · 161 → 161 | 2,9° → 2,9° |
+
+Verdict selon les critères :
+- **`pid_nerveux` : passe.** Les chiffres sont identiques à la décimale près, sauf `tout` en renfort (2,91° → 2,87°). C'est ce que prévoyait le calcul : son seuil de piège (10°) est au-dessus de la barre ardente de `tout` (environ 9°). La règle « virage » est une **précaution** pour un bateau plus ardent que ceux du banc. **Promu le 2026-11-29** : `pid_nerveux` utilise la règle « virage ». L'ancienne règle est gardée sous `pid_nerveux_zone_erreur`, et `pid_nerveux_virage` reste comme copie pour relancer les commandes des sorties.
+- **`pid_doux` : échoue au critère 3**, sur le seul profil `tout` (vérin +24 % et +21 %). Il passe les critères 1 et 2 avec une grande marge : p95 de 23,13° à 7,33°. Avec l'ancienne règle, le cap n'est jamais tenu après un pas de cap sur 6 profils, contre 1 avec la nouvelle. **Non promu** : `pid_doux` garde l'ancienne règle et son piège, qui s'ouvre dès 4° de barre ardente.
+- Lecture, à juger par Mathieu : sur `tout`, le surplus de vérin vient de ce que le bateau est **enfin tenu**. Le critère 3 pénalise ici un réglage qui travaille parce qu'il corrige. Ce n'est pas une raison pour changer le critère après coup. Changer le critère, ou accepter `pid_doux_virage` malgré lui, demande sa décision. Même avec la nouvelle règle, `pid_doux` reste hors de la cible de DEC-013 sur `tout` (p95 de 7,33°).
+
+Tests : 115, `OK` (poste Windows, 2026-11-29). Node-RED : 14 sur 14.
 
 ## Voir le banc dans Signal K
 

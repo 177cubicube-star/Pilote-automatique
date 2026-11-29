@@ -20,7 +20,12 @@
     "type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0, "zone_integrale_deg": 5.0
   },
   "pid_nerveux": {
-    "_note": "Corrige fort ; à surveiller : usure et énergie du vérin",
+    "_note": "Corrige fort ; à surveiller : usure et énergie du vérin. Zone d'intégrale liée au virage depuis le 2026-11-29 (étape 2c, critères passés) ; l'ancienne règle est gardée dans pid_nerveux_zone_erreur",
+    "type": "pid_position", "kp": 2.0, "ki": 0.08, "kd": 3.0, "zone_integrale_deg": 5.0,
+    "zone_integrale_sur": "virage", "virage_max_s": 60.0
+  },
+  "pid_nerveux_zone_erreur": {
+    "_note": "pid_nerveux jusqu'au 2026-11-29 : la zone gèle l'intégrale tant que l'écart dépasse 5° (piège au-delà d'environ 10° de barre ardente)",
     "type": "pid_position", "kp": 2.0, "ki": 0.08, "kd": 3.0, "zone_integrale_deg": 5.0
   },
   "pid_moyen_sans_zone_i": {
@@ -40,6 +45,16 @@
     "_note": "Même que pid_moyen sans bande morte : montre la chasse du vérin",
     "type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0, "zone_integrale_deg": 5.0,
     "zone_integrale_sur": "virage", "virage_max_s": 60.0, "bande_morte_deg": 0.0
+  },
+  "pid_doux_virage": {
+    "_note": "Étape 2c (2026-11-29), essai : gains de pid_doux, zone d'intégrale liée au virage. NON promu : échoue au critère 3 (vérin +24 % sur le profil tout), en attente d'une décision de Mathieu",
+    "type": "pid_position", "kp": 0.8, "ki": 0.02, "kd": 1.5, "zone_integrale_deg": 5.0,
+    "zone_integrale_sur": "virage", "virage_max_s": 60.0
+  },
+  "pid_nerveux_virage": {
+    "_note": "Étape 2c (2026-11-29), essai : gains de pid_nerveux, zone d'intégrale liée au virage. Identique à pid_nerveux depuis sa promotion le même jour ; gardé pour relancer les commandes des sorties du 2026-11-29",
+    "type": "pid_position", "kp": 2.0, "ki": 0.08, "kd": 3.0, "zone_integrale_deg": 5.0,
+    "zone_integrale_sur": "virage", "virage_max_s": 60.0
   },
   "pypilot_defaut": {
     "_note": "Gains par défaut du portage du 2026-10-30 (pypilot 0.71, sans terme I)",

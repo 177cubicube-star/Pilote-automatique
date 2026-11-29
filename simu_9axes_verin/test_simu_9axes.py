@@ -1105,6 +1105,17 @@ class TestBancHonnete(unittest.TestCase):
         self.assertEqual(construire_regulateur(gains["pid_moyen"]).zone_integrale_sur, "virage")
         self.assertEqual(construire_regulateur(gains["pid_moyen_zone_erreur"]).zone_integrale_sur, "erreur")
 
+    def test_pid_nerveux_lie_au_virage_pid_doux_inchange(self):
+        # Étape 2c (2026-11-29) : pid_nerveux promu ; pid_doux non promu (critère 3).
+        with open(os.path.join(ICI, "gains_pid.json"), encoding="utf-8") as f:
+            gains = json.load(f)
+        self.assertEqual(construire_regulateur(gains["pid_nerveux"]).zone_integrale_sur, "virage")
+        self.assertEqual(construire_regulateur(gains["pid_nerveux_zone_erreur"]).zone_integrale_sur, "erreur")
+        self.assertEqual(construire_regulateur(gains["pid_doux"]).zone_integrale_sur, "erreur")
+        for nom in ("pid_nerveux", "pid_nerveux_zone_erreur"):
+            g = {k: v for k, v in gains[nom].items() if not k.startswith("_")}
+            self.assertEqual((g["kp"], g["ki"], g["kd"]), (2.0, 0.08, 3.0))
+
     def test_zone_virage_changement_de_cap(self):
         r = banc.executer(banc.SCENARIOS["calme_pas20"],
                           {"type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0,
