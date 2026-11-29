@@ -498,6 +498,14 @@ plus de **20 % de course de vérin** en plus que l'actuel. Les variantes `op_act
 et `op_active_tau12` ont été ajoutées après un premier essai à 1 graine (vérin
 4,5 fois plus sollicité), **avant** la matrice ; le critère n'a pas changé.
 
+*Précision du 2026-11-29 : ce critère, posé par Claude, est **confirmé par Mathieu
+pour l'étape 2b**, puisque le verdict ne change pas. Il ne sert plus pour les
+étapes suivantes : sur le vérin, c'est le critère 3 révisé (section de l'étape 2c).
+Contrôle avec les chiffres du tableau ci-dessous, sur `tout` : avec le critère 3
+révisé, OP τ = 2 s réduit le p95 de 23 % (3,97° → 3,06°), donc le surplus permis
+est de 10 %, et il demande × 4,5 ; τ = 6 s : −17 %, × 2,3 ; τ = 12 s : −8 %, + 67 %.
+Tous perdent encore.*
+
 ### Ce que montre la comparaison (SIMULÉ, banc v4, 7 profils, 3 graines)
 
 Fichiers : `resultats/sortie_etape2b_renfort_2026-11-28.txt` et
@@ -628,6 +636,12 @@ Contrôle sur les chiffres de 2c (calcul sur les résultats existants, aucun nou
 essai) : `pid_doux` sur `tout` réduit son p95 de 68 % et demande +24 % de vérin,
 il passerait (en pas de 20°, p95 −68 % et vérin +21 %, il passerait aussi). Sur
 ses autres profils, le vérin fait de +0 à +7 %. `pid_nerveux` fait 0 %.
+
+**Décision de Mathieu (2026-11-29) : le critère 3 révisé est la règle unique sur
+le vérin pour toutes les prochaines étapes, y compris l'OP lent (piste A).** Motif :
+une seule règle, posée avant les essais, est plus simple à suivre. Pour l'OP, la
+« version ancienne » est l'anticipation actuelle (lots, active) : proposé par
+Claude, accepté par Mathieu le 2026-11-29.
 
 ## Essai du garde-fou `virage_max_s` (2026-11-29)
 
