@@ -629,6 +629,67 @@ essai) : `pid_doux` sur `tout` réduit son p95 de 68 % et demande +24 % de véri
 il passerait (en pas de 20°, p95 −68 % et vérin +21 %, il passerait aussi). Sur
 ses autres profils, le vérin fait de +0 à +7 %. `pid_nerveux` fait 0 %.
 
+## Essai du garde-fou `virage_max_s` (2026-11-29)
+
+### Pourquoi
+
+Le garde-fou de 60 s (étape 2a) et le critère de l'étape 2b sont des choix de
+Claude, jamais confirmés. La vraie question : est-ce que la valeur change quelque
+chose ? Le garde-fou ne joue que si l'écart reste au-dessus de la zone (5°) après
+un saut de consigne, donc sur un bateau ardent.
+
+### Critère, écrit par Mathieu avant l'essai (2026-11-29)
+
+Essai (SIMULÉ, banc v4) : scénario `pas20_ardent`, 7 profils, graines 1, 2 et 3,
+variante `fantome`. Réglages `pid_doux`, `pid_moyen` et `pid_nerveux`, chacun à
+30, 60 et 120 s. Témoin non éligible : 100 000 s (sans garde-fou).
+`renfort_compas` est exclu : il n'a pas de saut de consigne, donc le garde-fou ne
+peut pas y jouer.
+
+Mesures (colonnes du script, moyenne des 3 graines) : dépassement max (dép.°),
+temps de réponse max pour entrer dans ±2° et y rester (rép.s), et p95. « jamais »
+veut dire qu'au moins une graine n'entre pas dans ±2°.
+
+Contrôle : les lignes à 60 s redonnent exactement les sorties du 2026-11-28 et du
+2026-11-29. Sinon, on arrête.
+
+Règle. La référence est 60 s, la valeur actuelle. Pour chaque profil et chaque
+réglage, une valeur est :
+- **pire** si elle dépasse la référence de plus de 10 %, et au moins de 0,5° en
+  dépassement, 2 s en temps de réponse ou 0,2° en p95. Ou si elle fait « jamais »
+  alors que la référence atteint le cap ;
+- **meilleure** dans le cas symétrique.
+
+30 s ou 120 s ne remplace 60 s que si elle n'est pire nulle part (7 profils × 3
+réglages) et meilleure au moins une fois. Si 30 s et 120 s y arrivent toutes les
+deux, on prend celle qui est meilleure le plus souvent. Sinon, 60 s est gardé. Si
+aucune valeur ne s'écarte de 60 s au-delà des seuils, le garde-fou passe à
+« confirmé par l'essai, sans effet mesurable sur ce banc ». La même valeur
+s'applique aux trois réglages.
+
+Vérin : on le relève (mm/min) et on le juge avec le critère 3 révisé.
+
+### Ce que montre l'essai (SIMULÉ, banc v4, 7 profils, 3 graines, `fantome`)
+
+Sortie : `resultats/sortie_garde_fou_pas20_2026-11-29.txt` (CSV
+`essais_robustesse_20261129-163722.csv`, gains `gains_garde_fou_2026-11-29.json`).
+
+- **Contrôle passé** : les 21 lignes à 60 s redonnent exactement les sorties du
+  2026-11-28 (`pid_moyen_virage`) et du 2026-11-29 (`pid_doux`, `pid_nerveux_virage`).
+- **Les 84 lignes sont identiques** à celles de 60 s, comparées à pleine précision
+  dans le CSV (p95, vérin, dépassement, temps de réponse) : 30 s, 120 s et le
+  témoin sans garde-fou (100 000 s) compris. Aucune valeur n'est pire ni meilleure.
+- Vérin : identique partout, donc rien à juger au critère 3 révisé.
+
+**Verdict (règle de Mathieu) : 60 s est gardé. Le garde-fou passe à « confirmé par
+l'essai, sans effet mesurable sur ce banc ».**
+
+Lecture (déduction, non mesurée directement) : puisque même sans garde-fou rien ne
+change, le virage se ferme toujours parce que l'écart repasse sous la zone de 5°,
+avant 30 s, sur les 7 profils. Le minuteur n'expire jamais. Limite : l'essai dit
+que le garde-fou est sans effet ici, pas qu'il est bien réglé pour le cas qu'il
+vise (un écart qui ne rentre pas dans la zone). Ce banc ne produit pas ce cas.
+
 ## Voir le banc dans Signal K
 
 **Lecture seule.** Le banc publie ce que le pilote mesure et décide, pour

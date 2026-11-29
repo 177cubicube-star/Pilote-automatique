@@ -1,0 +1,125 @@
+Commande : python -I -X utf8 essais_robustesse.py --scenario pas20_ardent --variantes fantome --gains resultats/gains_garde_fou_2026-11-29.json --reglages pid_doux_vm30,pid_doux_vm60,pid_doux_vm120,pid_doux_vm100000,pid_moyen_vm30,pid_moyen_vm60,pid_moyen_vm120,pid_moyen_vm100000,pid_nerveux_vm30,pid_nerveux_vm60,pid_nerveux_vm120,pid_nerveux_vm100000   (exécutée le 2026-11-29, poste Windows, Python 3.14.5 ; banc v4 ; essai du garde-fou virage_max_s, critère de Mathieu écrit avant)
+
+SIMULÉ — scénario pas20_ardent, graines 1,2,3. Profils plausibles, pas mesurés.
+
+=== reference : Physique du banc v3 (contrôle : doit redonner les mêmes chiffres)
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux_vm30            fantome                2.32           —       —          —    54   2.1   62.1
+  pid_doux_vm60            fantome                2.32           —       —          —    54   2.1   62.1
+  pid_doux_vm120           fantome                2.32           —       —          —    54   2.1   62.1
+  pid_doux_vm100000        fantome                2.32           —       —          —    54   2.1   62.1
+  pid_moyen_vm30           fantome                1.99           —       —          —    96   2.0   55.8
+  pid_moyen_vm60           fantome                1.99           —       —          —    96   2.0   55.8
+  pid_moyen_vm120          fantome                1.99           —       —          —    96   2.0   55.8
+  pid_moyen_vm100000       fantome                1.99           —       —          —    96   2.0   55.8
+  pid_nerveux_vm30         fantome                1.90           —       —          —   180   2.3   52.6
+  pid_nerveux_vm60         fantome                1.90           —       —          —   180   2.3   52.6
+  pid_nerveux_vm120        fantome                1.90           —       —          —   180   2.3   52.6
+  pid_nerveux_vm100000     fantome                1.90           —       —          —   180   2.3   52.6
+
+=== ardent : Comme la référence, ardeur 0,40 (banc v3, renfort_compas_ardent)
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux_vm30            fantome                3.03           —       —          —    71   2.5  121.9
+  pid_doux_vm60            fantome                3.03           —       —          —    71   2.5  121.9
+  pid_doux_vm120           fantome                3.03           —       —          —    71   2.5  121.9
+  pid_doux_vm100000        fantome                3.03           —       —          —    71   2.5  121.9
+  pid_moyen_vm30           fantome                2.25           —       —          —   117   2.3  121.6
+  pid_moyen_vm60           fantome                2.25           —       —          —   117   2.3  121.6
+  pid_moyen_vm120          fantome                2.25           —       —          —   117   2.3  121.6
+  pid_moyen_vm100000       fantome                2.25           —       —          —   117   2.3  121.6
+  pid_nerveux_vm30         fantome                2.10           —       —          —   206   2.4   71.9
+  pid_nerveux_vm60         fantome                2.10           —       —          —   206   2.4   71.9
+  pid_nerveux_vm120        fantome                2.10           —       —          —   206   2.4   71.9
+  pid_nerveux_vm100000     fantome                2.10           —       —          —   206   2.4   71.9
+
+=== ardeur_progressive : L'ardeur grandit avec la gîte : 0,20 à plat, 0,60 à 20°
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux_vm30            fantome                3.28           —       —          —    86   3.1  165.8
+  pid_doux_vm60            fantome                3.28           —       —          —    86   3.1  165.8
+  pid_doux_vm120           fantome                3.28           —       —          —    86   3.1  165.8
+  pid_doux_vm100000        fantome                3.28           —       —          —    86   3.1  165.8
+  pid_moyen_vm30           fantome                2.50           —       —          —   138   3.0  164.7
+  pid_moyen_vm60           fantome                2.50           —       —          —   138   3.0  164.7
+  pid_moyen_vm120          fantome                2.50           —       —          —   138   3.0  164.7
+  pid_moyen_vm100000       fantome                2.50           —       —          —   138   3.0  164.7
+  pid_nerveux_vm30         fantome                2.26           —       —          —   233   2.8  145.3
+  pid_nerveux_vm60         fantome                2.26           —       —          —   233   2.8  145.3
+  pid_nerveux_vm120        fantome                2.26           —       —          —   233   2.8  145.3
+  pid_nerveux_vm100000     fantome                2.26           —       —          —   233   2.8  145.3
+
+=== gite_lente : Ardent, la force s'établit en 3 s (retard entre la rafale et la gîte)
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux_vm30            fantome                2.97           —       —          —    68   2.3   80.9
+  pid_doux_vm60            fantome                2.97           —       —          —    68   2.3   80.9
+  pid_doux_vm120           fantome                2.97           —       —          —    68   2.3   80.9
+  pid_doux_vm100000        fantome                2.97           —       —          —    68   2.3   80.9
+  pid_moyen_vm30           fantome                2.19           —       —          —   115   2.1   84.2
+  pid_moyen_vm60           fantome                2.19           —       —          —   115   2.1   84.2
+  pid_moyen_vm120          fantome                2.19           —       —          —   115   2.1   84.2
+  pid_moyen_vm100000       fantome                2.19           —       —          —   115   2.1   84.2
+  pid_nerveux_vm30         fantome                2.06           —       —          —   204   2.5   91.9
+  pid_nerveux_vm60         fantome                2.06           —       —          —   204   2.5   91.9
+  pid_nerveux_vm120        fantome                2.06           —       —          —   204   2.5   91.9
+  pid_nerveux_vm100000     fantome                2.06           —       —          —   204   2.5   91.9
+
+=== voiles_irregulieres : Table de gîte irrégulière et couple direct des voiles, ardeur 0,25
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux_vm30            fantome                3.38           —       —          —    69   2.9  153.8
+  pid_doux_vm60            fantome                3.38           —       —          —    69   2.9  153.8
+  pid_doux_vm120           fantome                3.38           —       —          —    69   2.9  153.8
+  pid_doux_vm100000        fantome                3.38           —       —          —    69   2.9  153.8
+  pid_moyen_vm30           fantome                2.33           —       —          —   112   2.6  143.8
+  pid_moyen_vm60           fantome                2.33           —       —          —   112   2.6  143.8
+  pid_moyen_vm120          fantome                2.33           —       —          —   112   2.6  143.8
+  pid_moyen_vm100000       fantome                2.33           —       —          —   112   2.6  143.8
+  pid_nerveux_vm30         fantome                2.11           —       —          —   194   2.6   64.0
+  pid_nerveux_vm60         fantome                2.11           —       —          —   194   2.6   64.0
+  pid_nerveux_vm120        fantome                2.11           —       —          —   194   2.6   64.0
+  pid_nerveux_vm100000     fantome                2.11           —       —          —   194   2.6   64.0
+
+=== polaire : La vitesse suit le vent et l'allure (safran en vitesse²), ardeur 0,30
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux_vm30            fantome                4.12           —       —          —    59   3.0  103.0
+  pid_doux_vm60            fantome                4.12           —       —          —    59   3.0  103.0
+  pid_doux_vm120           fantome                4.12           —       —          —    59   3.0  103.0
+  pid_doux_vm100000        fantome                4.12           —       —          —    59   3.0  103.0
+  pid_moyen_vm30           fantome                2.18           —       —          —   100   2.7   95.5
+  pid_moyen_vm60           fantome                2.18           —       —          —   100   2.7   95.5
+  pid_moyen_vm120          fantome                2.18           —       —          —   100   2.7   95.5
+  pid_moyen_vm100000       fantome                2.18           —       —          —   100   2.7   95.5
+  pid_nerveux_vm30         fantome                2.05           —       —          —   178   2.6   87.4
+  pid_nerveux_vm60         fantome                2.05           —       —          —   178   2.6   87.4
+  pid_nerveux_vm120        fantome                2.05           —       —          —   178   2.6   87.4
+  pid_nerveux_vm100000     fantome                2.05           —       —          —   178   2.6   87.4
+
+=== tout : Tout à la fois (ardeur 0,15 + 0,01/°, retard 3 s, voiles irrégulières à couple modéré, polaire) : environ 9° de barre ardente en permanence
+  réglage                  variante               p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_doux_vm30            fantome                5.82           —       —          —    69   3.6 jamais
+  pid_doux_vm60            fantome                5.82           —       —          —    69   3.6 jamais
+  pid_doux_vm120           fantome                5.82           —       —          —    69   3.6 jamais
+  pid_doux_vm100000        fantome                5.82           —       —          —    69   3.6 jamais
+  pid_moyen_vm30           fantome                2.59           —       —          —   110   2.9  116.8
+  pid_moyen_vm60           fantome                2.59           —       —          —   110   2.9  116.8
+  pid_moyen_vm120          fantome                2.59           —       —          —   110   2.9  116.8
+  pid_moyen_vm100000       fantome                2.59           —       —          —   110   2.9  116.8
+  pid_nerveux_vm30         fantome                2.24           —       —          —   191   2.9   98.8
+  pid_nerveux_vm60         fantome                2.24           —       —          —   191   2.9   98.8
+  pid_nerveux_vm120        fantome                2.24           —       —          —   191   2.9   98.8
+  pid_nerveux_vm100000     fantome                2.24           —       —          —   191   2.9   98.8
+
+=== Pire cas sur les profils (le plus grand écart p95 et en rafale)
+  réglage                  variante               p95° pire                profil  rafale max° pire                profil
+  pid_doux_vm30            fantome                     5.82                  tout               nan             reference
+  pid_doux_vm60            fantome                     5.82                  tout               nan             reference
+  pid_doux_vm120           fantome                     5.82                  tout               nan             reference
+  pid_doux_vm100000        fantome                     5.82                  tout               nan             reference
+  pid_moyen_vm30           fantome                     2.59                  tout               nan             reference
+  pid_moyen_vm60           fantome                     2.59                  tout               nan             reference
+  pid_moyen_vm120          fantome                     2.59                  tout               nan             reference
+  pid_moyen_vm100000       fantome                     2.59                  tout               nan             reference
+  pid_nerveux_vm30         fantome                     2.26    ardeur_progressive               nan             reference
+  pid_nerveux_vm60         fantome                     2.26    ardeur_progressive               nan             reference
+  pid_nerveux_vm120        fantome                     2.26    ardeur_progressive               nan             reference
+  pid_nerveux_vm100000     fantome                     2.26    ardeur_progressive               nan             reference
+
+Résultats : C:\Users\mat_g\Documents\Claude\Projects\Pilote automatique\simu_9axes_verin\resultats\essais_robustesse_20261129-163722.csv

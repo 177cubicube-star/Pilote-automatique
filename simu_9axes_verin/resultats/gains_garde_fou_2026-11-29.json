@@ -1,0 +1,110 @@
+{
+ "pid_doux_vm30": {
+  "type": "pid_position",
+  "kp": 0.8,
+  "ki": 0.02,
+  "kd": 1.5,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 30.0
+ },
+ "pid_doux_vm60": {
+  "type": "pid_position",
+  "kp": 0.8,
+  "ki": 0.02,
+  "kd": 1.5,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 60.0
+ },
+ "pid_doux_vm120": {
+  "type": "pid_position",
+  "kp": 0.8,
+  "ki": 0.02,
+  "kd": 1.5,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 120.0
+ },
+ "pid_doux_vm100000": {
+  "type": "pid_position",
+  "kp": 0.8,
+  "ki": 0.02,
+  "kd": 1.5,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 100000.0
+ },
+ "pid_moyen_vm30": {
+  "type": "pid_position",
+  "kp": 1.2,
+  "ki": 0.05,
+  "kd": 2.0,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 30.0
+ },
+ "pid_moyen_vm60": {
+  "type": "pid_position",
+  "kp": 1.2,
+  "ki": 0.05,
+  "kd": 2.0,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 60.0
+ },
+ "pid_moyen_vm120": {
+  "type": "pid_position",
+  "kp": 1.2,
+  "ki": 0.05,
+  "kd": 2.0,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 120.0
+ },
+ "pid_moyen_vm100000": {
+  "type": "pid_position",
+  "kp": 1.2,
+  "ki": 0.05,
+  "kd": 2.0,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 100000.0
+ },
+ "pid_nerveux_vm30": {
+  "type": "pid_position",
+  "kp": 2.0,
+  "ki": 0.08,
+  "kd": 3.0,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 30.0
+ },
+ "pid_nerveux_vm60": {
+  "type": "pid_position",
+  "kp": 2.0,
+  "ki": 0.08,
+  "kd": 3.0,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 60.0
+ },
+ "pid_nerveux_vm120": {
+  "type": "pid_position",
+  "kp": 2.0,
+  "ki": 0.08,
+  "kd": 3.0,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 120.0
+ },
+ "pid_nerveux_vm100000": {
+  "type": "pid_position",
+  "kp": 2.0,
+  "ki": 0.08,
+  "kd": 3.0,
+  "zone_integrale_deg": 5.0,
+  "zone_integrale_sur": "virage",
+  "virage_max_s": 100000.0
+ }
+}
