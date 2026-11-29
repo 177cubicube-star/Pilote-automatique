@@ -443,8 +443,32 @@ Lecture, dans ce modèle :
 - **L'anticipation apprend de nouveau** sur `tout` (prévision 2,70°, avant : jamais prête).
 - **Contrôle** : le profil `reference` redonne les chiffres du 2026-11-26 (2,01° ·
   2,11° · 65 mm/min), sur un autre poste et une autre version de Python (3.14).
-- **Non testé au banc** : un changement de cap **sur un bateau très ardent**, le
-  seul cas où le garde-fou de 60 s joue. Couvert par un test unitaire seulement.
+- ~~Non testé au banc : un changement de cap sur un bateau très ardent.~~ Testé
+  le même jour, voir ci-dessous.
+
+### Changement de cap sur bateau ardent, puis promotion (2026-11-28)
+
+Scénario `pas20_ardent` : mode compas au près, abattre de 20° après 5 min puis
+revenir, lancé sur les 7 profils (`resultats/sortie_pas20_ardent_2026-11-28.txt`,
+SIMULÉ, 3 graines). C'est le seul cas où le garde-fou de 60 s peut jouer.
+
+| Profil | Dépassement : zone sur l'erreur | sans zone | **zone sur le virage** |
+|---|---|---|---|
+| reference à polaire (6 profils) | 2,0 à 3,0° | 5,1 à 6,2° | **2,0 à 3,0°** (= zone sur l'erreur) |
+| `tout` | 7,3°, cap jamais tenu (p95 8,96°) | 6,7° (p95 2,60°) | **2,9° (p95 2,59°)** |
+
+- La règle « virage » est la meilleure des trois **sur chaque profil** ; c'est sur
+  le bateau très ardent qu'elle se démarque.
+- Les temps de réponse (tenir ±2°) sont longs pour tous les réglages, de 56 à
+  165 s : le vent oscille et rafale, ce qui fait souvent sortir de la bande de 2°.
+  C'est un effet du scénario, pas de la règle.
+
+**Promotion, décision de Mathieu le 2026-11-28** : `pid_moyen` utilise désormais
+la règle « virage ». L'ancienne règle est gardée sous `pid_moyen_zone_erreur`, et
+`pid_moyen_sans_bande_morte` suit `pid_moyen`. **Attention en relisant les
+résultats d'avant le 2026-11-28** : leur `pid_moyen` est l'actuel
+`pid_moyen_zone_erreur`. `pid_doux` et `pid_nerveux` gardent la règle d'origine :
+ils ont le même piège, non corrigé.
 
 ## Voir le banc dans Signal K
 

@@ -39,7 +39,18 @@ VARIANTES = {"fantome": ("fantome", None), "active": ("active", None),
              "active_angle": ("active", {"modele_angle": True})}
 COLONNES = (("erreur_p95_deg", "p95°", "{:5.2f}"), ("renfort_erreur_max_deg", "rafale max°", "{:11.2f}"),
             ("renfort_variation_barre_deg", "Δbarre°", "{:7.2f}"), ("prevision_erreur_deg", "prévision°", "{:10.2f}"),
-            ("parcours_mm_min", "vérin", "{:5.0f}"))
+            ("parcours_mm_min", "vérin", "{:5.0f}"),
+            # Ajout du 2026-11-28 : sans objet (—) si le scénario n'a pas de changement de cap
+            ("depassement_max_deg", "dép.°", "{:5.1f}"), ("temps_reponse_max_s", "rép.s", "{:6.1f}"))
+
+
+def _cellule(val, gabarit):
+    largeur = len(gabarit.format(0.0))
+    if math.isnan(val):
+        return "—".rjust(largeur)
+    if math.isinf(val):
+        return "jamais".rjust(largeur)
+    return gabarit.format(val)
 
 
 def main(argv=None) -> int:
@@ -81,9 +92,7 @@ def main(argv=None) -> int:
                 rs = [banc.executer(scn, tous[r], g, fusion="mahony", voilier=p, anticipation=mode,
                                     params_anticipation=params) for g in graines]
                 moy = {k: sum(x.get(k, float("nan")) for x in rs) / len(rs) for k, _, _ in COLONNES}
-                print(f"  {r:24s} {v:13s}" + " ".join(
-                    ("—".rjust(len(g.format(0.0))) if math.isnan(moy[c]) else g.format(moy[c]))
-                    for c, _, g in COLONNES))
+                print(f"  {r:24s} {v:13s}" + " ".join(_cellule(moy[c], g) for c, _, g in COLONNES))
                 lignes.append({"profil": p, "reglage": r, "variante": v, **moy})
         print()
     print("=== Pire cas sur les profils (le plus grand écart p95 et en rafale)")

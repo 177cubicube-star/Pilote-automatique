@@ -989,6 +989,22 @@ class TestBancHonnete(unittest.TestCase):
         sans = banc.executer(scn, base, fusion="mahony", voilier="tout")
         self.assertLess(virage["erreur_p95_deg"], 1.2 * sans["erreur_p95_deg"])
 
+    def test_zone_virage_pas_de_cap_sur_bateau_tres_ardent(self):
+        """Le cas du garde-fou : changer de cap sur `tout` (environ 9° de barre ardente)."""
+        base = {"type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0, "zone_integrale_deg": 5.0}
+        scn = banc.SCENARIOS["pas20_ardent"]
+        virage = banc.executer(scn, {**base, "zone_integrale_sur": "virage"}, fusion="mahony", voilier="tout")
+        erreur = banc.executer(scn, base, fusion="mahony", voilier="tout")
+        self.assertLess(virage["depassement_max_deg"], 6.0)
+        self.assertLess(virage["temps_reponse_max_s"], 180.0)
+        self.assertLess(virage["erreur_p95_deg"], 0.5 * erreur["erreur_p95_deg"])
+
+    def test_pid_moyen_par_defaut_lie_au_virage(self):
+        with open(os.path.join(ICI, "gains_pid.json"), encoding="utf-8") as f:
+            gains = json.load(f)
+        self.assertEqual(construire_regulateur(gains["pid_moyen"]).zone_integrale_sur, "virage")
+        self.assertEqual(construire_regulateur(gains["pid_moyen_zone_erreur"]).zone_integrale_sur, "erreur")
+
     def test_zone_virage_changement_de_cap(self):
         r = banc.executer(banc.SCENARIOS["calme_pas20"],
                           {"type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0,

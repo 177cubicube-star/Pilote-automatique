@@ -178,9 +178,18 @@ for _s in (
              perturbations=replace(PRES, k_gite_lacet=0.40),
              vent=ConfigVent(renforcements=tuple(replace(r, rotation_deg=0.0) for r in RENFORCEMENTS)),
              gite_par_vent_deg=12.0, debut_mesure_s=30.0, anticipation="fantome"),
+    # Étape 2a (2026-11-28) : le seul cas où le garde-fou virage_max_s joue — un
+    # changement de cap SUR un bateau ardent (avec --profils de essais_robustesse).
+    # On abat de 20° (215 → 195, on s'éloigne du vent) puis on revient ; 5 min avant
+    # le premier pas pour que l'intégrale ait appris la barre ardente.
+    Scenario("pas20_ardent", "Mode compas au près ; changements de cap de 20° (abattre puis "
+             "revenir) après 5 min, à lancer sur un profil ardent", 660.0,
+             consignes=((0.0, 215.0), (300.0, 195.0), (480.0, 215.0)), cap_initial_deg=215.0,
+             perturbations=PRES, vent=ConfigVent(), gite_par_vent_deg=12.0, debut_mesure_s=30.0,
+             fenetre_apres_consigne_s=60.0, anticipation="fantome"),
 ):
     SCENARIOS[_s.nom] = _s
-SCENARIOS_RENFORTS = ("renfort_compas", "renfort_compas_ardent", "renfort_compas_ardent_sans_bascule",
+SCENARIOS_RENFORTS =("renfort_compas", "renfort_compas_ardent", "renfort_compas_ardent_sans_bascule",
                       "renfort_vent")
 
 

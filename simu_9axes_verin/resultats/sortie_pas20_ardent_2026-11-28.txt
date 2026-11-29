@@ -1,0 +1,53 @@
+Commande : python -I -X utf8 essais_robustesse.py --scenario pas20_ardent --variantes fantome --reglages pid_moyen,pid_moyen_sans_zone_i,pid_moyen_virage   (exécutée le 2026-11-28, poste Windows, Python 3.14 ; banc v4 ; étape 2a, essai du garde-fou)
+
+SIMULÉ — scénario pas20_ardent, graines 1,2,3. Profils plausibles, pas mesurés.
+
+=== reference : Physique du banc v3 (contrôle : doit redonner les mêmes chiffres)
+  réglage                  variante      p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome       1.99           —       —          —    96   2.0   55.8
+  pid_moyen_sans_zone_i    fantome       2.03           —       —          —    99   5.5   69.9
+  pid_moyen_virage         fantome       1.99           —       —          —    96   2.0   55.8
+
+=== ardent : Comme la référence, ardeur 0,40 (banc v3, renfort_compas_ardent)
+  réglage                  variante      p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome       2.27           —       —          —   117   2.3  121.6
+  pid_moyen_sans_zone_i    fantome       2.25           —       —          —   120   5.1  121.6
+  pid_moyen_virage         fantome       2.25           —       —          —   117   2.3  121.6
+
+=== ardeur_progressive : L'ardeur grandit avec la gîte : 0,20 à plat, 0,60 à 20°
+  réglage                  variante      p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome       2.66           —       —          —   138   3.0  164.7
+  pid_moyen_sans_zone_i    fantome       2.51           —       —          —   140   5.2  164.7
+  pid_moyen_virage         fantome       2.50           —       —          —   138   3.0  164.7
+
+=== gite_lente : Ardent, la force s'établit en 3 s (retard entre la rafale et la gîte)
+  réglage                  variante      p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome       2.19           —       —          —   115   2.1   84.2
+  pid_moyen_sans_zone_i    fantome       2.22           —       —          —   117   5.3   92.8
+  pid_moyen_virage         fantome       2.19           —       —          —   115   2.1   84.2
+
+=== voiles_irregulieres : Table de gîte irrégulière et couple direct des voiles, ardeur 0,25
+  réglage                  variante      p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome       2.45           —       —          —   112   2.6  143.8
+  pid_moyen_sans_zone_i    fantome       2.33           —       —          —   115   5.5  143.8
+  pid_moyen_virage         fantome       2.33           —       —          —   112   2.6  143.8
+
+=== polaire : La vitesse suit le vent et l'allure (safran en vitesse²), ardeur 0,30
+  réglage                  variante      p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome       2.22           —       —          —   100   2.7   95.4
+  pid_moyen_sans_zone_i    fantome       2.18           —       —          —   103   6.2   98.8
+  pid_moyen_virage         fantome       2.18           —       —          —   100   2.7   95.5
+
+=== tout : Tout à la fois (ardeur 0,15 + 0,01/°, retard 3 s, voiles irrégulières à couple modéré, polaire) : environ 9° de barre ardente en permanence
+  réglage                  variante      p95° rafale max° Δbarre° prévision° vérin dép.°  rép.s
+  pid_moyen                fantome       8.96           —       —          —   103   7.3 jamais
+  pid_moyen_sans_zone_i    fantome       2.60           —       —          —   112   6.7  127.2
+  pid_moyen_virage         fantome       2.59           —       —          —   110   2.9  116.8
+
+=== Pire cas sur les profils (le plus grand écart p95 et en rafale)
+  réglage                  variante      p95° pire                profil  rafale max° pire                profil
+  pid_moyen                fantome            8.96                  tout               nan             reference
+  pid_moyen_sans_zone_i    fantome            2.60                  tout               nan             reference
+  pid_moyen_virage         fantome            2.59                  tout               nan             reference
+
+Résultats : C:\Users\mat_g\Documents\Claude\Projects\Pilote automatique\simu_9axes_verin\resultats\essais_robustesse_20261128-193342.csv
