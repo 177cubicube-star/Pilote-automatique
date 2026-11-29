@@ -385,7 +385,8 @@ Lecture, dans ce modèle :
   le proportionnel seul laisse alors plus de 5° d'écart. Sur `tout`, cela donne un
   écart permanent d'environ 10° (p95 11,8°). Sans zone, le même bateau est tenu
   (p95 4,5°). Le plafond de l'intégrale (`i_max_deg`) n'y est pour rien (essayé à
-  15° : même résultat). **À corriger en premier à l'étape 2.**
+  15° : même résultat). **À corriger en premier à l'étape 2.** *Corrigé en option
+  le 2026-11-28 : voir « Étape 2a » ci-dessous.*
 - **L'anticipation par la vitesse du vent tient sur tous les bateaux** : 11 à 22 %
   d'écart maximal en moins sur les profils qui en ont besoin, presque rien sur la
   référence, jamais pire. Coût : 3 à 16 % de course de vérin en plus.
@@ -400,8 +401,50 @@ Lecture, dans ce modèle :
 - **La prévision reste médiocre** : souvent du même ordre que le changement de
   barre réel (par exemple 2,5° prévus de travers pour 3,2° tenus sur `gite_lente`).
   L'anticipation aide par sa direction et son instant, pas par sa justesse. C'est
-  la piste de l'étape 2 (autres algorithmes : moindres carrés récursifs,
+  la piste de l'étape 2b (autres algorithmes : moindres carrés récursifs,
   observateur de perturbation).
+
+## Étape 2a : zone d'intégrale liée au virage (2026-11-28)
+
+### Ce qui change
+
+Le piège : la zone gelait l'intégrale selon la **taille** de l'écart. Le correctif
+la gèle selon la **cause** : un virage. Option `zone_integrale_sur` du
+`pid_position` (`regulateurs.py`) :
+
+- `"erreur"` (défaut, comportement d'origine) : gel tant que l'écart dépasse la zone ;
+- `"virage"` : un **saut de consigne** plus grand que la zone ouvre un virage et
+  gèle l'intégrale ; le virage se ferme quand l'écart repasse sous la zone, ou au
+  bout de `virage_max_s` (60 s, choix de Claude, non mesuré). Hors virage,
+  l'intégrale travaille même si l'écart est grand. Une consigne qui glisse (mode
+  vent) n'ouvre pas de virage.
+
+Préréglage `pid_moyen_virage` dans `gains_pid.json` : gains de `pid_moyen`, règle
+`"virage"`. **`pid_moyen` n'est pas modifié** : le remplacer est une décision de
+Mathieu.
+
+### Ce que montrent les essais (SIMULÉ, banc v4, 3 graines)
+
+Fichiers : `resultats/sortie_robustesse_2026-11-28.txt` et
+`resultats/sortie_pid_zone_virage_2026-11-28.txt`.
+
+| Mesure | `pid_moyen` | sans zone | `pid_moyen_virage` |
+|---|---|---|---|
+| Pire cas p95, banc honnête (`tout`, fantôme) | 11,78° | 4,48° | **4,48°** |
+| Pire cas rafale, avec anticipation | 12,47° | 4,52° | **4,52°** |
+| Dépassement, changements de cap de 20° (`calme_pas20`) | 3,4° | 7,6° | **3,4°** |
+| Temps de réponse (`calme_pas20`) | 37,2 s | jamais | **37,2 s** |
+
+Lecture, dans ce modèle :
+- **Le meilleur des deux** : `pid_moyen_virage` tient le bateau `tout` comme
+  l'intégrale sans zone, et garde le faible dépassement de `pid_moyen` en virage.
+  Les chiffres sont identiques à la décimale près, parce que `renfort_compas` n'a
+  aucun saut de consigne et que `calme_pas20` n'a pas de barre ardente.
+- **L'anticipation apprend de nouveau** sur `tout` (prévision 2,70°, avant : jamais prête).
+- **Contrôle** : le profil `reference` redonne les chiffres du 2026-11-26 (2,01° ·
+  2,11° · 65 mm/min), sur un autre poste et une autre version de Python (3.14).
+- **Non testé au banc** : un changement de cap **sur un bateau très ardent**, le
+  seul cas où le garde-fou de 60 s joue. Couvert par un test unitaire seulement.
 
 ## Voir le banc dans Signal K
 

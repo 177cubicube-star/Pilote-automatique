@@ -2,7 +2,7 @@
   "_lisez_moi": "Préréglages comparés par essais_pid.py. Ajouter ou modifier librement : une entrée = un nom + un « type » + ses gains. Les clés qui commencent par « _ » sont des commentaires. Une clé inconnue arrête l'essai (pour attraper les fautes de frappe). Valeurs de DÉPART pour comparer, pas des réglages validés.",
 
   "_types": {
-    "pid_position": "kp (° de barre par ° d'erreur), ki (° de barre par °·s), kd (° de barre par °/s de lacet), i_max_deg, angle_max_deg, ecart_max_deg, kp_position (vitesse vérin par ° d'écart de barre), bande_morte_deg, tau_filtre_d_s, zone_integrale_deg (null = toujours intégrer)",
+    "pid_position": "kp (° de barre par ° d'erreur), ki (° de barre par °·s), kd (° de barre par °/s de lacet), i_max_deg, angle_max_deg, ecart_max_deg, kp_position (vitesse vérin par ° d'écart de barre), bande_morte_deg, tau_filtre_d_s, zone_integrale_deg (null = toujours intégrer), zone_integrale_sur (\"erreur\" par défaut, ou \"virage\"), virage_max_s (60 par défaut, mode \"virage\" seulement)",
     "pypilot_basic": "P, D, DD, PR, FF, periode_s, vitesse_min, vitesse_max (fractions de la vitesse max du vérin), filtres"
   },
 
@@ -20,6 +20,11 @@
   "pid_moyen_sans_zone_i": {
     "_note": "Même que pid_moyen, intégrale toujours active : montre l'emballement en virage",
     "type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0
+  },
+  "pid_moyen_virage": {
+    "_note": "Étape 2a (2026-11-28) : même que pid_moyen, mais la zone ne gèle l'intégrale que pendant un virage (saut de consigne), au plus virage_max_s",
+    "type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0, "zone_integrale_deg": 5.0,
+    "zone_integrale_sur": "virage", "virage_max_s": 60.0
   },
   "pd_sans_i": {
     "_note": "Sans intégrale : l'erreur due à la barre ardente reste",

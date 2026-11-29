@@ -22,6 +22,14 @@ Deux familles :
    voulu est déjà en limite, et (option `zone_integrale_deg`) gelée tant que
    l'erreur dépasse cette zone : pendant un grand changement de cap, l'intégrale
    ne se « charge » pas, ce qui évite le dépassement qu'on voit sinon.
+   Piège trouvé par le banc honnête (2026-11-26) : si la barre ardente demande plus
+   de kp × zone, l'erreur ne rentre jamais dans la zone et l'intégrale reste gelée
+   pour toujours. D'où `zone_integrale_sur` (étape 2a, 2026-11-28) :
+     - "erreur" (défaut, comportement d'origine) : gel tant que |erreur| > zone ;
+     - "virage" : gel seulement pendant un VIRAGE, ouvert par un saut de consigne
+       plus grand que la zone, fermé quand |erreur| repasse sous la zone ou au bout
+       de `virage_max_s`. Hors virage, l'intégrale travaille même si l'écart est
+       grand. Une consigne qui glisse (mode vent) n'ouvre pas de virage.
 
 2. `pypilot_basic` — portage du pilote `basic` de pypilot 0.71 et du mécanisme
    « période » de `Servo.do_command`, repris tel quel de
@@ -63,7 +71,8 @@ class RegulateurPIDPosition:
                  i_max_deg: float = 8.0, angle_max_deg: float = 25.0,
                  ecart_max_deg: float = 30.0, kp_position: float = 0.25,
                  bande_morte_deg: float = 0.5, tau_filtre_d_s: float = 0.0,
-                 zone_integrale_deg: float | None = None):
+                 zone_integrale_deg: float | None = None,
+                 zone_integrale_sur: str = "erreur", virage_max_s: float = 60.0):
         for nom, v in (("kp", kp), ("ki", ki), ("kd", kd), ("i_max_deg", i_max_deg),
                        ("kp_position", kp_position), ("bande_morte_deg", bande_morte_deg),
                        ("tau_filtre_d_s", tau_filtre_d_s)):
@@ -73,6 +82,14 @@ class RegulateurPIDPosition:
             raise ValueError("angle_max_deg et ecart_max_deg doivent être > 0")
         if zone_integrale_deg is not None and not zone_integrale_deg > 0:
             raise ValueError("zone_integrale_deg doit être > 0, ou None (toujours intégrer)")
+        if zone_integrale_sur not in ("erreur", "virage"):
+            raise ValueError(f"zone_integrale_sur doit valoir 'erreur' ou 'virage' (reçu {zone_integrale_sur!r})")
+        if not math.isfinite(virage_max_s) or virage_max_s <= 0:
+            raise ValueError(f"virage_max_s doit être > 0 (reçu {virage_max_s!r})")
+        self.zone_integrale_sur = zone_integrale_sur
+        self.virage_max_s = virage_max_s
+        self._consigne_prec = None
+        self._virage_restant_s = 0.0   # > 0 : virage en cours (mode "virage")
         self.kp, self.ki, self.kd = kp, ki, kd
         self.i_max_deg = i_max_deg
         self.angle_max_deg = angle_max_deg
@@ -97,8 +114,7 @@ class RegulateurPIDPosition:
         d = -self.kd * self.lacet_filtre
         brut = p + self.integrale + d + self.anticipation_deg
         sature = abs(brut) >= self.angle_max_deg and _signe(err) == _signe(brut)
-        hors_zone = (self.zone_integrale_deg is not None
-                     and abs(err) > self.zone_integrale_deg)
+        hors_zone = self._gel_zone(e.consigne_deg, err, dt)
         if not sature and not hors_zone:               # anti-emballement
             self.integrale = _borner(self.integrale + self.ki * err * dt, self.i_max_deg)
         voulu = _borner(p + self.integrale + d + self.anticipation_deg, self.angle_max_deg)
@@ -111,8 +127,25 @@ class RegulateurPIDPosition:
         else:
             u, self._en_mouvement = _borner(self.kp_position * ecart, 1.0), True
         self.dernier = {"erreur": err, "p": p, "i": self.integrale, "d": d,
-                        "anticipation": self.anticipation_deg, "angle_voulu": voulu}
+                        "anticipation": self.anticipation_deg, "angle_voulu": voulu,
+                        "gel_zone": hors_zone}
         return u
+
+    def _gel_zone(self, consigne_deg: float, err: float, dt: float) -> bool:
+        """Vrai si la zone d'intégrale doit geler l'intégrale à ce pas."""
+        zone = self.zone_integrale_deg
+        if zone is None:
+            return False
+        if self.zone_integrale_sur == "erreur":
+            return abs(err) > zone
+        saut = (0.0 if self._consigne_prec is None
+                else abs(enrouler_180(consigne_deg - self._consigne_prec)))
+        self._consigne_prec = consigne_deg
+        if saut > zone:
+            self._virage_restant_s = self.virage_max_s
+        elif self._virage_restant_s > 0:
+            self._virage_restant_s = 0.0 if abs(err) <= zone else self._virage_restant_s - dt
+        return self._virage_restant_s > 0
 
 
 def _signe(x: float) -> int:

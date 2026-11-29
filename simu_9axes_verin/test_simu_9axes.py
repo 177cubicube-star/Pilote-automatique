@@ -304,6 +304,58 @@ class TestRegulateurs(unittest.TestCase):
             r.calculer(EntreeRegulateur(0, 0, 20, 0), 0.05)
         self.assertEqual(r.integrale, 0.0)
 
+    # --- étape 2a : zone liée au virage (2026-11-28)
+    def _pid_virage(self, **k):
+        return RegulateurPIDPosition(kp=0.0, ki=1.0, kd=0.0, i_max_deg=100.0,
+                                     zone_integrale_deg=5.0, zone_integrale_sur="virage", **k)
+
+    def test_zone_virage_grand_ecart_sans_saut_integre(self):
+        """Le piège : barre ardente, écart de 8° permanent, consigne fixe → l'intégrale travaille."""
+        r = self._pid_virage()
+        for _ in range(20):
+            r.calculer(EntreeRegulateur(0, 0, 8, 0), 0.05)
+        self.assertAlmostEqual(r.integrale, 8.0)
+        e = RegulateurPIDPosition(kp=0.0, ki=1.0, kd=0.0, zone_integrale_deg=5.0)   # mode "erreur"
+        for _ in range(20):
+            e.calculer(EntreeRegulateur(0, 0, 8, 0), 0.05)
+        self.assertEqual(e.integrale, 0.0)
+
+    def test_zone_virage_saut_gele_puis_libere_dans_la_zone(self):
+        r = self._pid_virage()
+        r.calculer(EntreeRegulateur(0, 0, 0, 0), 0.05)
+        for _ in range(20):                                  # saut de 20° : virage, gel
+            r.calculer(EntreeRegulateur(0, 0, 20, 0), 0.05)
+        self.assertEqual(r.integrale, 0.0)
+        self.assertTrue(r.dernier["gel_zone"])
+        r.calculer(EntreeRegulateur(17, 0, 20, 0), 0.05)     # erreur 3° : virage fermé
+        self.assertFalse(r.dernier["gel_zone"])
+        for _ in range(20):                                  # ressort de la zone sans saut : intègre
+            r.calculer(EntreeRegulateur(10, 0, 20, 0), 0.05)
+        self.assertGreater(r.integrale, 9.0)
+
+    def test_zone_virage_garde_fou_de_duree(self):
+        r = self._pid_virage(virage_max_s=1.0)
+        r.calculer(EntreeRegulateur(0, 0, 0, 0), 0.05)
+        for _ in range(20):                                  # 1 s de virage
+            r.calculer(EntreeRegulateur(0, 0, 20, 0), 0.05)
+        self.assertEqual(r.integrale, 0.0)
+        for _ in range(2):
+            r.calculer(EntreeRegulateur(0, 0, 20, 0), 0.05)
+        self.assertFalse(r.dernier["gel_zone"])
+        self.assertGreater(r.integrale, 0.0)
+
+    def test_zone_virage_consigne_qui_glisse_ne_gele_pas(self):
+        r = self._pid_virage()
+        for i in range(200):                                 # 0,5° par pas : jamais un saut
+            r.calculer(EntreeRegulateur(0, 0, 0.5 * i, 0), 0.05)
+            self.assertFalse(r.dernier["gel_zone"])
+
+    def test_zone_integrale_sur_invalide(self):
+        with self.assertRaises(ValueError):
+            RegulateurPIDPosition(zone_integrale_sur="cap")
+        with self.assertRaises(ValueError):
+            RegulateurPIDPosition(virage_max_s=0.0)
+
     def test_angle_voulu_borne(self):
         r = RegulateurPIDPosition(kp=5.0, ki=0.0, kd=0.0, angle_max_deg=25.0)
         r.calculer(EntreeRegulateur(0, 0, 30, 0), 0.05)
@@ -927,6 +979,22 @@ class TestBancHonnete(unittest.TestCase):
         avec = banc.executer(scn, {**base, "zone_integrale_deg": 5.0}, fusion="mahony", voilier="tout")
         sans = banc.executer(scn, base, fusion="mahony", voilier="tout")
         self.assertGreater(avec["erreur_p95_deg"], 2 * sans["erreur_p95_deg"])
+
+    def test_zone_virage_dejoue_le_piege(self):
+        """Étape 2a : la zone liée au virage tient le bateau `tout` presque comme sans zone."""
+        scn = replace(banc.SCENARIOS["renfort_compas"], duree_s=300.0)
+        base = {"type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0}
+        virage = banc.executer(scn, {**base, "zone_integrale_deg": 5.0, "zone_integrale_sur": "virage"},
+                               fusion="mahony", voilier="tout")
+        sans = banc.executer(scn, base, fusion="mahony", voilier="tout")
+        self.assertLess(virage["erreur_p95_deg"], 1.2 * sans["erreur_p95_deg"])
+
+    def test_zone_virage_changement_de_cap(self):
+        r = banc.executer(banc.SCENARIOS["calme_pas20"],
+                          {"type": "pid_position", "kp": 1.2, "ki": 0.05, "kd": 2.0,
+                           "zone_integrale_deg": 5.0, "zone_integrale_sur": "virage"})
+        self.assertLess(r["temps_reponse_max_s"], 60.0)
+        self.assertLess(r["depassement_max_deg"], 6.0)
 
 
 if __name__ == "__main__":
